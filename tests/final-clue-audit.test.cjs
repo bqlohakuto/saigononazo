@@ -16,7 +16,7 @@ const sources=scenarios.map(name=>name==="late-game.js"
 const match=late.match(/  const R8_FINAL_LOG_IDS=\[([\s\S]*?)\];/);
 const clueIds=match?[...match[1].matchAll(/"([^"]+)"/g)].map(m=>m[1]):[];
 const pairs=[
- ["room1_hana_flower_thought_01","room1_piano_correct_04"],
+ ["room1_memory_music_room_22","room1_piano_correct_04"],
  ["room1_poster_03","room1_piano_introduction_02"],
  ["room2_memory_053_flower_01","room2_memory_003"],
  ["room3_flashback_34","room3_final_ringtone"],
@@ -43,8 +43,8 @@ test("G04: every remembered room has an existing flower/sound pair in the saved-
   assert.equal(new Set(clueIds).size,clueIds.length,"No clue ID is duplicated");
 });
 
-test("G04: the first concert offers flower before music as a natural ordering hint",()=>{
-  assert.ok(read("scenario.js").includes("世界に一つだけの花、ドレミのうた"));
+test("G04: the final hint gives a reason to put the first character before the other",()=>{
+  assert.match(late,/『ハナ』という呼び名は、本当の名前の最初の漢字から取ったものだよ。/);
 });
 
 test("G04: the name is not stated on the final paper and record emphasis requires reading its back",()=>{
@@ -95,24 +95,19 @@ test("G04: Room 1 remembers flower and music without checking the optional poste
   const first=vm.runInNewContext(read("scenario.js")+"\nfirstRoomScenario;");
   const script=read("script.js");
   assert.match(script,/function canExploreFirstRoom\(\)\{\s*return firstRoomState\.questionSeen&&firstRoomState\.hanaIntroduced;/);
-  const introStart=script.indexOf("function talkToHana(){");
-  const introEnd=script.indexOf("function hasCheckedAllMail(",introStart);
   const memoryStart=script.indexOf("function showFirstRoomMemory(){");
   const memoryEnd=script.indexOf("function unlockFirstRoomDoor(){",memoryStart);
-  assert.ok(introStart>=0&&introEnd>introStart&&memoryStart>=0&&memoryEnd>memoryStart);
+  assert.ok(memoryStart>=0&&memoryEnd>memoryStart);
   const observed=[];
   const ctx={
     firstRoomScenario:first,
-    firstRoomState:{hanaIntroduced:false,hanaVisits:0},
     showRoomDialog:lines=>{observed.push(...lines)},
-    completeHanaIntroduction:()=>{},
     unlockFirstRoomDoor:()=>{}
   };
-  vm.runInNewContext(script.slice(introStart,introEnd)+"\ntalkToHana();",ctx);
   vm.runInNewContext(script.slice(memoryStart,memoryEnd)+"\nshowFirstRoomMemory();",ctx);
-  const flower=observed.find(line=>line.logId==="room1_hana_flower_thought_01");
+  const flower=observed.find(line=>line.logId==="room1_memory_music_room_22");
   const sound=observed.find(line=>line.logId==="room1_piano_correct_04");
-  assert.match(flower?.text||"",/花/);
+  assert.match(flower?.text||"",/音のそばに小さな花丸/);
   assert.match(sound?.text||"",/音楽/);
   assert.ok(clueIds.includes(flower.logId)&&clueIds.includes(sound.logId));
   assert.ok(!observed.some(line=>line.logId==="room1_poster_03"),"The optional poster was never inspected");

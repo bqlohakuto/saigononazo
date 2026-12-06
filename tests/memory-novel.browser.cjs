@@ -82,6 +82,12 @@ const specs=[
    await p.locator('.dialogue-restore').click({position:{x:100,y:100}});
    assert.equal(await p.locator('.room-dialog.dialog-hidden').count(),0);
    await advanceTo('room1_memory_music_room_17');await hasGirl(true);
+   await advanceTo('room1_memory_music_room_22');await hasGirl(true);
+   await advanceTo('room1_memory_music_room_24');await hasGirl(true);await fit();await shot('music-hanamaru');
+   const flowerLines=()=>GameLog.list().filter(e=>/^room1_memory_music_room_2[2-5]_/.test(e.id));
+   const introduction=await p.evaluate(flowerLines);
+   assert.ok(introduction.some(e=>e.text.includes('小さな花丸が付いていた')));
+   assert.ok(introduction.some(e=>e.speaker==='先輩'&&e.text.includes('入りの音')));
    await advanceTo('room1_memory_bus_01');await hasGirl(false);await shot('walk-background');
    assert.equal(await p.locator('.memory-scene').getAttribute('data-location'),'walk-home');
    await advanceTo('room1_memory_bus_02');await hasGirl(true);await fit();await shot('walk-dialogue');
@@ -111,10 +117,12 @@ const specs=[
    assert.equal(await p.locator('.memory-scene').count(),0);
    assert.equal(await p.locator('#game').getAttribute('data-memory-stage'),null);
    assert.notEqual(await p.locator('#hanaButton').evaluate(el=>getComputedStyle(el).visibility),'hidden');
+   const flowerHistory=await p.evaluate(flowerLines);
    await p.reload({waitUntil:'load'});await p.locator('#continueButton').click();
    await p.locator('.save-slot-action:not([disabled])').last().click();await p.locator('.save-slot-action.is-confirm').click();
    assert.equal(await p.evaluate(()=>firstRoomState.doorUnlocked),true);
    assert.equal(await p.locator('.memory-scene').count(),0);
+   assert.deepEqual(await p.evaluate(flowerLines),flowerHistory,'New story lines survive loading');
    // Abandoning a recollection through a scene change must also release its layers.
    await p.evaluate(()=>showRoomDialog(firstRoomScenario.memory));await p.locator('.memory-scene').waitFor();
    await p.evaluate(()=>showSecondRoom({}));

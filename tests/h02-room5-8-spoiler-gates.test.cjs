@@ -49,13 +49,15 @@ test("H02 Room 7: bookshelf book contents cannot appear before arrangement succe
  assert.match(shelf,/if\(justSolved\)\{m\.close\(\);renderR7\(\);r7BooksGlow\(\);return\}/);
 });
 test("H02 Room 8: neither the HUD nor final-paper front gives away the answer",()=>{
- const puzzle=section("  function r8PuzzleRoom(){","  function r8Paper(){");
+ const puzzle=section("  function r8PuzzleRoom(){","  function r8Paper(event){");
  assert.match(puzzle,/setHud\("room08","最後の謎",\(\)=>"机の上の紙を調べる"/);
  assert.doesNotMatch(puzzle,/彼女の名前を思い出す/);
- const paper=section("  function r8Paper(){","    game.appendChild(o);");
+ const paper=section("  function r8Paper(event){","    game.appendChild(o);");
  assert.doesNotMatch(paper,/花音|かのん|カノン/);
- assert.match(paper,/class="r8-back '\+\(room8State\.backSeen\?"show":""\)/);
- assert.match(read("late-game.css"),/\.r8-back\{display:none[^}]*\}\.r8-back\.show\{display:block\}/);
+ assert.match(paper,/id="r8BackText" hidden/);
+ assert.match(paper,/id="r8AdditionalHint" hidden/);
+ assert.doesNotMatch(paper.match(/id="r8FrontText"[\s\S]*?<\/div>/)?.[0]||"",/一番好き|共通点/);
+ assert.match(read("late-game.css"),/\.r8-letter-overlay \[hidden\]\{display:none!important\}/);
 });
 test("H02 Room 8: past-log markers activate only after turning over the final paper",()=>{
  const ids=section("  const R8_FINAL_LOG_IDS=[","  function r8IsFinalClue(entry){");

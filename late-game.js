@@ -1648,7 +1648,7 @@
       line('r7_return_'+reaction[0]+'_02','主人公',reaction[1])
     ]:original;
   }
-  let r7DoorBusy=false,r7DoorTimer=null;
+  let r7DoorBusy=false,r7DoorTimer=null,r7WrongDoorTimer=null;
   const r7Book=id=>R7_BOOKS.find(b=>b.id===id);
   const r7Asset=(id,part)=>'images/items/room07/'+id+'-'+part+'.webp';
   const r7Escape=text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1921,6 +1921,7 @@
   window.showSeventhRoom=function(savedState){
     if(r7DoorTimer!==null)clearTimeout(r7DoorTimer);
     r7DoorTimer=null;r7DoorBusy=false;
+    clearTimeout(r7WrongDoorTimer);r7WrongDoorTimer=null;
     Dialogue.stop();currentScene='room07';GameAudio.syncSceneMusic?.(currentScene);room7State=normalizeR7(savedState);
     // Completed legacy saves also continue directly into the living room.
     if(room7State.completed){showEighthRoom(roomStates.room08);return;}
@@ -2117,7 +2118,20 @@
     if(r7DoorBusy)return;
     if(!room7State.doorExamined||!room7State.booksSolved){r7InspectDoor();return;}
     if(room7State.completed)return;
-    if(z!==R7_DOORS[room7State.doorIndex]){globalThis.GameAudio?.play?.("answerIncorrect");return;} // Keep puzzle state unchanged.
+    const scene=game.querySelector('.r7-scene'),status=scene?.querySelector('.r7-door-feedback');
+    clearTimeout(r7WrongDoorTimer);r7WrongDoorTimer=null;
+    if(z!==R7_DOORS[room7State.doorIndex]){
+      globalThis.GameAudio?.play?.("answerIncorrect");
+      if(status){
+        status.textContent='扉は開かない。';
+        r7WrongDoorTimer=setTimeout(()=>{
+          r7WrongDoorTimer=null;
+          if(status.isConnected)status.textContent='';
+        },1500);
+      }
+      return; // Keep the selected zodiac and the door sequence unchanged.
+    }
+    if(status)status.textContent='';
     // The last door keeps its authored door sound and memory transition.
     if(room7State.doorIndex<R7_DOORS.length-1)globalThis.GameAudio?.play?.("answerCorrect");
     const isLast=room7State.doorIndex===R7_DOORS.length-1;
@@ -2126,7 +2140,6 @@
     saveGame();
     if(!isLast){
       // Each correct door visibly opens and closes. A dial setting alone is never an answer.
-      const scene=game.querySelector('.r7-scene'),status=scene?.querySelector('.r7-door-feedback');
       const activeState=room7State;r7DoorBusy=true;
       scene?.classList.add('is-door-opening');
       if(status)status.textContent='扉が開き、静かに閉じた。';

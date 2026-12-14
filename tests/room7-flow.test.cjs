@@ -40,6 +40,13 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
  assert.equal(saved().read.length,6);assert.equal(run('GameLog.list()').filter(x=>x.text==='……開いた。').length,1,'first-opening narration only once');click('.r7-overlay .device-close');
  const snapshot=saved();run('showSeventhRoom('+JSON.stringify(snapshot)+')');assert.deepEqual(saved(),snapshot,'placement and reading persist');
  turn('front');click('#r7Dial');click('#r7RotateLeft');assert.equal(saved().selectedZodiac,'丑');assert.ok(q('.r7-fixed-pointer'));click('#r7DialDone');click('#r7Door');assert.equal(saved().doorIndex,0,'wrong zodiac does not advance');
+ assert.equal(saved().selectedZodiac,'丑','wrong answer retains the dial setting');
+ assert.equal(q('.r7-door-feedback').textContent,'扉は開かない。');
+ assert.equal(q('.r7-scene.is-door-opening'),null,'a wrong answer does not animate the door');
+ await new Promise(resolve=>setTimeout(resolve,1550));
+ assert.equal(q('.r7-door-feedback').textContent,'','the notice clears on its own');
+ click('#r7Door');
+ assert.equal(q('.r7-door-feedback').textContent,'扉は開かない。','the wrong answer can be tried again');
  for(const [i,target]of ['寅','卯','未','申','亥','酉'].entries()){
   click('#r7Dial');for(let n=0;n<12&&saved().selectedZodiac!==target;n++)click('#r7RotateLeft');assert.equal(saved().selectedZodiac,target);click('#r7DialDone');
   assert.equal(saved().doorIndex,i,'selecting a zodiac only adjusts the mechanism');

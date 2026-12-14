@@ -289,7 +289,7 @@ function startRoomTest(scene){
  showTitle("開始する部屋を選べませんでした。");
 }
 function showNameInput(){
- game.innerHTML=`<div class="title-screen"><h2>あなたの名前を入力してください</h2><input id="playerName" type="text" maxlength="8" placeholder="名前"><br><br><button id="decideButton">決定</button></div>`;
+ game.innerHTML=`<div class="title-screen"><h2>あなたの名前を入力してください</h2><input id="playerName" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="8" placeholder="名前"><br><br><button id="decideButton">決定</button></div>`;
  document.getElementById("decideButton").addEventListener("click",()=>{const input=document.getElementById("playerName"),button=document.getElementById("decideButton");button.disabled=true;input.disabled=true;clearSave();playerName=input.value.trim()||"主人公";setTimeout(()=>{if(button.isConnected)flashRed()},2000)});
 }
 

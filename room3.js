@@ -213,6 +213,7 @@ function showThirdRoomChat(){
    '</div>'+
   '</aside></section>';
  game.appendChild(overlay);
+ globalThis.GameAudio?.stopTextTick?.();
  const stream=overlay.querySelector(".r3-chat-scroll"),form=overlay.querySelector(".r3-reply-form"),
   input=overlay.querySelector(".r3-reply-input"),send=overlay.querySelector(".r3-reply-send"),
   chart=overlay.querySelector(".r3-inline-morse"),grid=chart.querySelector(".r3-morse-grid"),
@@ -293,6 +294,7 @@ function showThirdRoomChat(){
    solvedTransition=true;playThirdRoomMemory();
   }
  });
+ input.addEventListener("focus",()=>globalThis.GameAudio?.stopTextTick?.());
  input.addEventListener("keydown",event=>{if(event.key==="Enter"&&(event.isComposing||event.keyCode===229))event.preventDefault()});
  form.addEventListener("submit",event=>{
   event.preventDefault();

@@ -15,7 +15,7 @@ const root=path.join(__dirname,'..'),out=process.env.UI_SCREENSHOT_DIR||path.joi
     if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){if(file.includes('/room08/dialogue/'))missing.push(file);await route.fulfill({status:404,body:''});return}
     await route.fulfill({path:file});
    });
-   await p.goto(new URL("?preview=1",base).toString(),{waitUntil:'load'});await p.locator('#testRoomButton').click();await p.locator('[data-room="room08"]').click();
+   await p.goto(new URL("?preview=1",base).toString(),{waitUntil:'load'});if(await p.locator('#firstVisitAccept').isVisible())await p.locator('#firstVisitAccept').click();await p.locator('#testRoomButton').click();await p.locator('[data-room="room08"]').click();
    const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('saigononazo-save-v1')).rooms.room08);
    const click=s=>p.locator(s).click();
    const finish=async()=>{for(let i=0;i<1000&&await p.locator('#roomNextButton').count();i++)await click('#roomNextButton');assert.equal(await p.locator('#roomNextButton').count(),0)};
@@ -66,8 +66,24 @@ const root=path.join(__dirname,'..'),out=process.env.UI_SCREENSHOT_DIR||path.joi
    assert.equal(await p.locator('#r8PaperImage').isEnabled(),true,'paper remains interactable after loading');
 
    await p.locator('.r8-final-stage.has-r8-final-image #r8PaperImage').waitFor();
-   await click('#r8PaperImage');await click('#r8Back');
-   assert.match(await p.locator('#r8BackText').textContent(),/最初の部屋/);
+   await click('#r8PaperImage');
+   assert.ok(await p.locator('#r8BackText').isHidden());
+   assert.ok(await p.locator('#r8UnlockedTools').isHidden());
+   await p.screenshot({path:path.join(out,'room08-'+spec.name+'-letter-front.png')});
+   await click('#r8Back');
+   assert.match(await p.locator('#r8BackText').textContent(),/君のことが一番好きな人だよ/);
+   assert.ok(await p.locator('#r8AdditionalHint').isHidden());
+   await p.screenshot({path:path.join(out,'room08-'+spec.name+'-letter-back.png')});
+   await p.evaluate(()=>GameLog.record({logId:'room1_piano_correct_04_01',logRoom:'room01',speaker:'ト書き',text:'どこからか、音楽が聴こえてきた。'}));
+   await p.locator('#r8Answer').fill('途中入力');
+   await click('#r8MarkedRecords');
+   assert.equal(await p.locator('#r8RecordsBody .r8-record-entry').count(),1);
+   await click('#r8RecordsBody .r8-record-entry');
+   assert.match(await p.locator('#r8RecordsBody').textContent(),/音楽/);
+   await click('#r8BackToPuzzle');
+   assert.equal(await p.locator('#r8Answer').inputValue(),'途中入力');
+   await click('#r8MoreHints');
+   assert.match(await p.locator('#r8MoreHintText').textContent(),/二つの共通点を、漢字一文字ずつで/);
    assert.doesNotMatch(await p.locator('#r8BackText').textContent(),/未確定|花音/);
    await p.screenshot({path:path.join(out,'room08-'+spec.name+'-paper.png')});
    // G02/G03/G04: real-browser record list navigation, including the narrow touch viewport.

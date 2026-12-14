@@ -127,3 +127,63 @@
 .r8-epilogue-stage[data-place="hospital"]{background:#e3e9ec url("images/background/room08/epilogue-hospital.webp") center/cover no-repeat}
 .r8-epilogue-stage[data-place="home"]{background:#cfc2b4 url("images/background/room08/epilogue-bedroom-v4.webp") center/cover no-repeat}
 .r8-epilogue-place{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Room 8: the in-world letter and the game's controls are separate surfaces. */
+@font-face{font-family:"Room8Letter";src:url("fonts/Yomogi-Room8.woff?v=20261214-final-letter-v1") format("woff");font-display:swap}
+#game .r8-letter-overlay [hidden]{display:none!important}
+#game .r8-letter-dialog{
+ position:relative;width:min(100%,1020px);max-height:100%;box-sizing:border-box;
+ overflow:auto;overscroll-behavior:contain;padding:44px 12px 10px;color:#35332e;
+}
+#game .r8-letter-dialog>.device-close{position:absolute;top:3px;right:12px;}
+#game .r8-letter-layout{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+ align-items:center;gap:clamp(12px,3cqw,34px);font-size:clamp(12px,1.72cqw,19px);
+}
+#game .r8-letter-desk{display:grid;justify-items:center;gap:12px;padding:6px 6px 9px}
+#game .r8-letter-sheet{
+ width:min(100%,390px);height:clamp(155px,32cqw,320px);display:grid;place-items:center;
+ box-sizing:border-box;padding:6%;text-align:center;color:#44342d;border:1px solid #be9a67;
+ background:linear-gradient(179deg,transparent 49.55%,#c9af8155 49.8%,#fff6dd99 50.2%,transparent 50.55%),
+            linear-gradient(135deg,#fff2d5,#f4e5c7);
+ box-shadow:4px 12px 22px #27190d67;transform:rotate(-4deg);transition:transform 180ms ease;
+ font-family:"Room8Letter","Yu Mincho",serif;line-height:1.33;
+}
+#game .r8-letter-sheet.is-reversed{transform:rotate(3deg)}
+#game .r8-letter-sheet p{margin:0}
+#game .r8-letter-sheet p:first-child{font-size:clamp(23px,4cqw,48px)}
+#game .r8-letter-sheet p+p{margin-top:clamp(10px,2.6cqw,30px);font-size:clamp(17px,2.85cqw,34px)}
+#game .r8-system-window,#game .r8-record-window{
+ min-width:0;box-sizing:border-box;border:1px solid #ae9157;background:#faf7ee;
+ box-shadow:0 10px 32px #15181166;padding:clamp(10px,1.75cqw,21px);color:#35332e;
+}
+#game .r8-system-window h2,#game .r8-record-window h2{margin:0 0 8px;font-size:clamp(18px,2.6cqw,29px)}
+#game .r8-system-window button,#game .r8-letter-desk button,#game .r8-record-window button{
+ min-height:44px;padding:5px 9px;font-size:inherit;line-height:1.3;
+}
+#game .r8-system-window #r8UnlockedTools{display:grid;gap:6px;margin-bottom:9px}
+#game #r8MarkedRecords,#game #r8Back{background:#f1e3b8;color:#493728;border-color:#ae9157}
+#game #r8AdditionalHint{padding:8px;background:#eeeade;border:1px solid #ded6c7}
+#game #r8AdditionalHint p{margin:0 0 6px;line-height:1.45}
+#game .r8-system-window .r8-answer{margin:6px 0;gap:4px}
+#game .r8-system-window #r8Answer{box-sizing:border-box;width:100%;min-width:0;padding:5px 8px}
+#game #r8Feedback{line-height:1.4;margin:7px 0 0}
+#game #r8Feedback:empty{display:none}
+#game .r8-record-window{margin:0 auto;width:min(100%,800px);font-size:clamp(13px,1.9cqw,20px)}
+#game .r8-record-window header{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #d9ccb0;padding-bottom:6px}
+#game .r8-record-window h2{margin:0}
+#game .r8-record-scroll{max-height:48cqh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding-right:4px}
+#game .r8-record-scroll h3{font-size:inherit;color:#615539;margin:10px 0 4px}
+#game .r8-record-entry{
+ display:block;width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ border:1px solid #d9ccb0;background:#fffdf5;color:#35332e;margin:0 0 4px;
+}
+#game .r8-record-entry::before{content:"●";color:#9b8048;margin:0 .5em 0 .1em}
+#game .r8-record-context{line-height:1.55;margin:6px 0;padding:5px}
+#game .r8-record-context.is-marked{background:#f1e3b8}
+@container game-viewport (max-height:460px){
+ #game .r8-letter-dialog{padding-top:40px}
+ #game .r8-letter-sheet{max-height:46cqh}
+ #game .r8-letter-desk{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){#game .r8-letter-sheet{transition:none}}

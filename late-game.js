@@ -2475,41 +2475,137 @@
     setHud("room08","最後の謎",()=>"机の上の紙を調べる",()=>{},r8IsFinalClue);
     if(room8State.backSeen)queueMicrotask(r8ArmLogHint);
   }
-  function r8Paper(){
-    const o=document.createElement("div");o.className="device-overlay late-overlay";
-    o.innerHTML='<section class="late-panel r8-puzzle"><button class="device-close" aria-label="閉じる">×</button><h2>最後の謎</h2>'+
-      '<div class="r8-paper-face"><p class="r8-question">私はだーれだ？</p><p>ヒント！<br>君のことが一番好きな人だよ</p></div>'+
-      '<button class="late-sub-action" id="r8Back">紙の裏を見る</button>'+
-      '<div id="r8BackText" class="r8-back '+(room8State.backSeen?"show":"")+'"><p>「記録」を開いて、ここまでの思い出をもう一度振り返ってみて。</p><p>七つの部屋と、そこで思い出した出来事に繰り返し登場するもの。二つの共通点を、それぞれ漢字一文字で表してみて。</p><p>二つの文字を組み合わせて、私の名前を考えてみて。</p><p>……わかったら、名前を呼んでね。</p><button type="button" class="late-sub-action" id="r8MoreHints">もう少し考えるためのヒント</button><p id="r8MoreHintText" aria-live="polite"></p></div>'+
-      '<label class="r8-answer">答え<input id="r8Answer" type="text" autocomplete="off" maxlength="12"></label><button class="late-main-action" id="r8Submit">答える</button><p id="r8Feedback"></p></section>';
-    game.appendChild(o);activateDeviceModal(o,"r8Paper",o.querySelector("#r8Back"));
-    o.querySelector("#r8Back").onclick=()=>{room8State.backSeen=true;saveGame();o.querySelector("#r8BackText").classList.add("show");r8ArmLogHint()};
-    const finalHintSteps=[
-      '七つの部屋で見たものと、そこで思い出した出来事を振り返ってみよう。何度も登場しているものはないだろうか。',
-      '共通点は二つある。一つは目にしてきたもの、もう一つは耳に残っているものだ。',
-      'それぞれの共通点を漢字一文字にしてみよう。『ハナ』という呼び名は、本当の名前の最初の漢字から取ったものだよ。その文字を先頭にして、もう一文字を続けてみて。'
-    ];
-    let finalHintLevel=room8State.finalHintLevel||0;
-    const moreHintButton=o.querySelector("#r8MoreHints"),moreHintText=o.querySelector("#r8MoreHintText");
-    if(finalHintLevel>0)moreHintText.textContent=finalHintSteps[finalHintLevel-1];
-    if(finalHintLevel===finalHintSteps.length)moreHintButton.hidden=true;
-    else if(finalHintLevel>0)moreHintButton.textContent='さらにヒントを見る（'+(finalHintLevel+1)+'/3）';
-    moreHintButton.onclick=()=>{
-      if(finalHintLevel>=finalHintSteps.length)return;
-      moreHintText.textContent=finalHintSteps[finalHintLevel++];
-      room8State.finalHintLevel=finalHintLevel;saveGame();
-      if(finalHintLevel===finalHintSteps.length)moreHintButton.hidden=true;
-      else moreHintButton.textContent='さらにヒントを見る（'+(finalHintLevel+1)+'/3）';
+  function r8Paper(event){
+    if(game.querySelector(".r8-letter-overlay"))return;
+    const o=document.createElement("div");o.className="device-overlay late-overlay r8-letter-overlay";
+    o.innerHTML=`<section class="r8-puzzle r8-letter-dialog" aria-label="最後の謎">
+      <button type="button" class="device-close" aria-label="閉じる">×</button>
+      <div id="r8PuzzleView" class="r8-letter-layout">
+        <div class="r8-letter-desk">
+          <div class="r8-letter-sheet" aria-live="polite">
+            <div id="r8FrontText"><p>私はだーれだ？</p><p>……わかったら、<br>名前を呼んでね。</p></div>
+            <div id="r8BackText" hidden><p>ヒント！</p><p>君のことが<br>一番好きな人だよ。</p></div>
+          </div>
+          <button type="button" id="r8Back" class="late-sub-action" aria-controls="r8FrontText r8BackText" aria-pressed="false">手紙を裏返す</button>
+        </div>
+        <div class="r8-system-window">
+          <h2 id="r8SystemTitle">解答</h2>
+          <div id="r8UnlockedTools" hidden>
+            <button type="button" class="late-sub-action" id="r8MarkedRecords">印のついた記録を見る</button>
+            <button type="button" class="late-sub-action" id="r8MoreHints" aria-expanded="false" aria-controls="r8AdditionalHint">追加ヒントを見る ＋</button>
+            <div id="r8AdditionalHint" hidden>
+              <p id="r8MoreHintText" aria-live="polite"></p>
+              <button type="button" id="r8NextHint" class="late-sub-action">さらにヒントを見る</button>
+            </div>
+          </div>
+          <label class="r8-answer">答え<input id="r8Answer" type="text" autocomplete="off" maxlength="12"></label>
+          <button type="button" class="late-main-action" id="r8Submit">解答</button><p id="r8Feedback" role="status"></p>
+        </div>
+      </div>
+      <div class="r8-record-window" id="r8RecordsView" hidden>
+        <header><h2 id="r8RecordsTitle">印のついた記録</h2><button type="button" class="late-sub-action" id="r8BackToPuzzle">謎に戻る</button></header>
+        <div id="r8RecordsBody" class="r8-record-scroll"></div>
+      </div>
+    </section>`;
+    const $=sel=>o.querySelector(sel),puzzleView=$("#r8PuzzleView"),recordView=$("#r8RecordsView");
+    const flip=$("#r8Back"),recordButton=$("#r8MarkedRecords"),more=$("#r8MoreHints"),next=$("#r8NextHint");
+    game.appendChild(o);
+    activateDeviceModal(o,event?.currentTarget?.id||"r8Paper",flip);
+    const revealTools=()=>{
+      $("#r8UnlockedTools").hidden=!room8State.backSeen;
+      $("#r8SystemTitle").textContent=room8State.backSeen?"ヒント・解答":"解答";
     };
-    o.querySelector("#r8Submit").onclick=()=>{
-      const value=o.querySelector("#r8Answer").value.trim();
-      if(!value){o.querySelector("#r8Feedback").textContent="……名前を、思い出そう。";return}
+    revealTools();
+    flip.onclick=()=>{
+      const back=$("#r8BackText").hidden;
+      $("#r8BackText").hidden=!back;$("#r8FrontText").hidden=back;
+      flip.textContent=back?"表に戻す":"手紙を裏返す";
+      flip.setAttribute("aria-pressed",String(back));
+      $(".r8-letter-sheet").classList.toggle("is-reversed",back);
+      if(back&&!room8State.backSeen){room8State.backSeen=true;saveGame();r8ArmLogHint();revealTools()}
+    };
+    const finalHintSteps=[
+      "二つの共通点を、漢字一文字ずつで。七つの部屋と、そこで思い出した出来事を振り返ってみよう。",
+      "共通点は二つある。一つは目にしてきたもの、もう一つは耳に残っているものだ。",
+      "それぞれの共通点を漢字一文字にしてみよう。『ハナ』という呼び名は、本当の名前の最初の漢字から取ったものだよ。その文字を先頭にして、もう一文字を続けてみて。"
+    ];
+    const hint=$("#r8AdditionalHint");
+    const paintHint=()=>{
+      $("#r8MoreHintText").textContent=finalHintSteps[room8State.finalHintLevel-1]||"";
+      next.hidden=room8State.finalHintLevel>=finalHintSteps.length;
+      next.textContent="さらにヒントを見る（"+(room8State.finalHintLevel+1)+"/"+finalHintSteps.length+"）";
+    };
+    more.onclick=()=>{
+      const opening=hint.hidden;hint.hidden=!opening;
+      more.setAttribute("aria-expanded",String(opening));
+      more.textContent=opening?"追加ヒントを閉じる −":"追加ヒントを見る ＋";
+      if(opening&&!room8State.finalHintLevel){room8State.finalHintLevel=1;saveGame()}
+      if(opening)paintHint();
+    };
+    next.onclick=()=>{
+      if(room8State.finalHintLevel>=finalHintSteps.length)return;
+      room8State.finalHintLevel++;saveGame();paintHint();
+      if(next.hidden)more.focus();
+    };
+    recordButton.onclick=()=>{
+      if(!room8State.backSeen)return;
+      puzzleView.hidden=true;recordView.hidden=false;
+      r8MarkedRecords($("#r8RecordsBody"),$("#r8RecordsTitle"));
+      $("#r8BackToPuzzle").focus();
+    };
+    $("#r8BackToPuzzle").onclick=()=>{recordView.hidden=true;puzzleView.hidden=false;recordButton.focus()};
+    const submit=()=>{
+      const value=$("#r8Answer").value.trim();
+      if(!value){$("#r8Feedback").textContent="……名前を、思い出そう。";return}
       if(!["花音","かのん","カノン"].includes(value)){
         globalThis.GameAudio?.play?.("answerIncorrect");
-        o.querySelector("#r8Feedback").textContent="……違う。僕が呼びたいのは、この名前じゃない。\nもう一度、ここまでの出来事を思い返そう。";return
+        $("#r8Feedback").textContent="……違う。僕が呼びたいのは、この名前じゃない。\nもう一度、ここまでの出来事を思い返そう。";return
       }
       o.remove();room8State.solved=true;saveGame();r8SolvedDialogue();
     };
+    $("#r8Submit").onclick=submit;
+    $("#r8Answer").addEventListener("keydown",e=>{
+      if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit()}
+    });
+  }
+  function r8MarkedRecords(body,title){
+    const roomLabels=["第一の部屋","第二の部屋","第三の部屋","第四の部屋","第五の部屋","第六の部屋","第七の部屋"];
+    const entries=GameLog.list(),seen=new Set();
+    const roomOf=e=>Number((e.room||"").match(/^room0([1-7])$/)?.[1]||e.id.match(/^(?:room|r)([1-7])/i)?.[1]||0);
+    const make=(tag,value,cls)=>{
+      const el=document.createElement(tag);el.textContent=value||"";if(cls)el.className=cls;return el;
+    };
+    const button=(value,fn,cls)=>{
+      const el=make("button",value,cls);el.type="button";el.onclick=fn;return el;
+    };
+    const rows=entries.filter(e=>r8IsFinalClue(e)&&roomOf(e)&&!seen.has(e.id)&&seen.add(e.id));
+    const list=()=>{
+      title.textContent="印のついた記録";body.replaceChildren();
+      if(!rows.length)body.append(make("p","まだ印のついた記録がありません。"));
+      for(let room=1;room<=7;room++){
+        const roomRows=rows.filter(e=>roomOf(e)===room);
+        if(!roomRows.length)continue;
+        body.append(make("h3",roomLabels[room-1]));
+        for(const entry of roomRows)body.append(button(entry.text,()=>{
+          const offset=body.scrollTop;
+          title.textContent=roomLabels[room-1]+"の記録";body.replaceChildren();
+          const back=button("一覧に戻る",()=>{list();body.scrollTop=offset;[...body.querySelectorAll(".r8-record-entry")].find(el=>el.dataset.logId===entry.id)?.focus()},"late-sub-action");
+          body.append(back);
+          const nearby=entries.filter(e=>roomOf(e)===room),i=nearby.indexOf(entry);
+          for(const row of nearby.slice(Math.max(0,i-2),i+3)){
+            const line=make("p",((row.speaker&&row.speaker!=="ト書き")?row.speaker+"：":"")+row.text,"r8-record-context");
+            if(row===entry)line.classList.add("is-marked");
+            body.append(line);
+          }
+          body.scrollTop=0;back.focus();
+        },"r8-record-entry"));
+        // Retain the focused row when returning from its surrounding context.
+        const rendered=[...body.querySelectorAll(".r8-record-entry")].slice(-roomRows.length);
+        rendered.forEach((el,i)=>el.dataset.logId=roomRows[i].id);
+      }
+      body.scrollTop=0;
+    };
+    list();
   }
   // G01: Each pair is a memory already encountered before the final puzzle.
   // Use exact log IDs (or sentence-split descendants), never broad scene prefixes.

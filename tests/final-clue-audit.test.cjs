@@ -48,8 +48,8 @@ test("G04: the final hint gives a reason to put the first character before the o
 });
 
 test("G04: the name is not stated on the final paper and record emphasis requires reading its back",()=>{
-  const start=late.indexOf("  function r8Paper(){");
-  const end=late.indexOf("    game.appendChild(o);",start);
+  const start=late.indexOf("  function r8Paper(event){");
+  const end=late.indexOf("    const $=sel=>o.querySelector(sel)",start);
   assert.ok(start>=0&&end>start);
   assert.doesNotMatch(late.slice(start,end),/花音/,"The visible paper must not spell the answer");
   assert.match(late,/function r8IsFinalClue\(entry\)\{\s*\/\/[^\n]*\n\s*if\(!room8State\.backSeen\)return false;/);

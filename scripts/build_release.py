@@ -20,6 +20,7 @@ REQUIRED = {
     "index.html", "manifest.webmanifest", "audio/bgm/kotaeawase.mp3",
     "audio/bgm/title.mp3", "audio/bgm/exploration.mp3",
     "fonts/DotGothic16-Regular.woff", "fonts/OFL.txt",
+    "fonts/Yomogi-Room8.woff", "fonts/Yomogi-OFL.txt",
     "images/background/room08/dialogue/pov-white.webp",
     "images/background/room08/dialogue/pov-brown.webp",
     "images/background/room08/dialogue/farewell.webp",
@@ -68,9 +69,10 @@ def build_file_set() -> dict[str, Path]:
         for path in (ROOT / folder).rglob("*"):
             if path.is_file() and path.suffix.lower() in suffixes:
                 files[path.relative_to(ROOT).as_posix()] = path
-    license_path = ROOT / "fonts/OFL.txt"
-    if license_path.is_file():
-        files["fonts/OFL.txt"] = license_path
+    for name in ("fonts/OFL.txt", "fonts/Yomogi-OFL.txt"):
+        license_path = ROOT / name
+        if license_path.is_file():
+            files[name] = license_path
     return files
 
 

@@ -87,6 +87,9 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
  const progress=saved().rooms.room08;
  click('#r8Submit');assert.match(q('#r8Feedback').textContent,/名前を、思い出そう/);
  q('#r8Answer').value='ハナ';click('#r8Submit');assert.match(q('#r8Feedback').textContent,/この名前じゃない/);
+ q('#r8Answer').value='花音';
+ q('#r8Answer').dispatchEvent(new w.Event('input',{bubbles:true}));
+ assert.equal(q('#r8Feedback').textContent,'','editing removes stale wrong-answer feedback');
  assert.deepEqual(saved().rooms.room08,progress,'empty/wrong answers do not consume time or progress');
  click('.device-close');run('showEighthRoom('+JSON.stringify(progress)+')');await tick();
  assert.ok(q('.late-log-pulse'),'LOG hint survives reload');

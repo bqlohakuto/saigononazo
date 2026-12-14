@@ -346,6 +346,7 @@ body{background:#0b1322!important;display:grid;place-items:center}
 #game .inspection-close{top:2%;right:2%;z-index:3;min-width:64px;min-height:40px;background:var(--paper);border:2px solid var(--gold)}
 #game .inspection-focus-background{position:absolute;inset:0;background:#080b0d;z-index:60;pointer-events:none}
 #game .inspection-focus-background .inspection-art-button{display:flex;align-items:center;justify-content:center;opacity:1;pointer-events:none}
+#game:has(.room-dialog-overlay) .inspection-focus-background[data-item="poster"]{bottom:27%}
 #game:has(.inspection-focus-background) .gameplay-hud{visibility:hidden}
 
 /* Keep the resting silhouette steady; share only a brief blink with the opening. */
@@ -2737,7 +2738,8 @@ body{background:#0b1322!important;display:grid;place-items:center}
   top:4%;
   width:min(900px,90%);
   aspect-ratio:1476/265;
-  mix-blend-mode:screen;
+  mix-blend-mode:normal;
+  filter:drop-shadow(0 1px 2px #28170d) drop-shadow(0 0 4px #28170dcc);
 }
 #game .title-cleared .title-logo img{
   width:100%;
@@ -2823,3 +2825,10 @@ body{background:#0b1322!important;display:grid;place-items:center}
  #game .title-home .title-community-panel p{margin:6px 0}
  #game .title-home .title-community-panel h2{margin-bottom:7px}
 }
+
+/* Cut to the open pages while the two sketches are being compared. */
+#game .memory-scene[data-sketch]::after{
+  content:"";position:absolute;inset:0;z-index:3;
+  background:rgba(43,24,17,.36) url("images/items/room05-sketch.svg") 58% 27%/55% auto no-repeat;
+}
+#game .memory-scene[data-sketch="pair"]::after{background-image:url("images/items/room05-sketch.svg#pair")}

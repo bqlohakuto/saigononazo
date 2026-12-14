@@ -108,7 +108,7 @@
     let focus;
     if(typeof onContinue==="function"&&typeof artButton.cloneNode==="function"){
      container.querySelector(".inspection-focus-background")?.remove();
-     focus=document.createElement("div");focus.className="inspection-focus-background";focus.setAttribute("aria-hidden","true");
+     focus=document.createElement("div");focus.className="inspection-focus-background";focus.dataset.item=item.id||"";focus.setAttribute("aria-hidden","true");
      const art=artButton.cloneNode(true);art.disabled=true;art.tabIndex=-1;focus.append(art);container.append(focus);
     }
     if(typeof onContinue==="function")onContinue();

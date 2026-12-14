@@ -198,3 +198,22 @@
 #game .r6-full .r6-map-paper.expanded .r6-cell{width:28px;height:28px}
 
 #game .r6-full .r6-map-paper.expanded .r6-map{grid-template-columns:repeat(var(--cols),var(--step));grid-template-rows:repeat(var(--rows),var(--step))}
+
+/* Leave the doors and Hana reachable beside the expanded map. */
+#game .r6-scene:has(.r6-map-paper.expanded){background:#24212a}
+#game .r6-scene:has(.r6-map-paper.expanded) .r6-space{
+  scale:.60;transform-origin:left center;
+}
+#game .r6-scene:has(.r6-map-paper.expanded) .r6-map-paper.expanded{
+  top:50%;transform:translateY(-50%);right:1%;max-width:38%;
+}
+#game:has(.room-dialog-overlay) .r6-show-result .r6-map-paper{
+  visibility:visible;pointer-events:none;
+}
+.r6-show-result.r6-map-light .r6-map-paper::after{
+  content:"";position:absolute;inset:-45%;pointer-events:none;
+  background:radial-gradient(closest-side,#fffdf1ed,rgba(255,237,171,.48) 40%,transparent);
+  animation:r6ResultGlow 1.2s ease-out both;
+}
+@keyframes r6ResultGlow{from{transform:scale(.12)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.r6-show-result.r6-map-light .r6-map-paper::after{animation:none}}

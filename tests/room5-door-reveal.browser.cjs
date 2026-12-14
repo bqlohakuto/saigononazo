@@ -9,7 +9,7 @@ const specs=[
  {name:'pc-chromium',engine:chromium,viewport:{width:1366,height:768},mobile:false,motion:'no-preference'},
  {name:'phone-landscape-webkit',engine:webkit,viewport:{width:852,height:393},mobile:true,motion:'reduce'}
 ];
-const partial={introSeen:true,boardIntroSeen:true,view:'front',
+const partial={introSeen:true,boardClueSeen:true,boardIntroSeen:true,view:'front',
  collected:['mirror','fish','butterfly','flower','squid','chair','cannon'],
  placed:{mirror:'面',fish:'尾',butterfly:'頭',flower:'輪',squid:'杯',chair:'脚'}};
 const within=(a,b)=>a.x>=b.x-1&&a.y>=b.y-1&&a.x+a.width<=b.x+b.width+1&&a.y+a.height<=b.y+b.height+1;
@@ -55,6 +55,7 @@ async function finishBoard(page){
    assert.equal(await page.locator('.r5-board-overlay').count(),0,'Success uses the ordinary conversation window');
    for(let i=0;i<30&&!(await page.locator('#roomMessage').textContent()).includes('8194');i++)await page.locator('#roomNextButton').click();
    assert.match(await page.locator('#roomMessage').textContent(),/8194/);
+   assert.equal(await page.locator('.r5-door-keypad-art').evaluate(el=>getComputedStyle(el).opacity),'0');
    await page.screenshot({path:path.join(out,'02-code.png')});
    for(let i=0;i<20&&await page.locator('.r5-door-reveal').count()===0;i++)await page.locator('#roomNextButton').click();
    const effect=page.locator('.r5-door-reveal');await effect.waitFor();

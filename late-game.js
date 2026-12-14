@@ -2664,7 +2664,7 @@
   }
   function r8SolvedDialogue(){
     const lines=[
-      line("r8_solve_01","主人公","……花音"),
+      line("r8_solve_01","主人公","……花音(かのん)"),
       line("r8_solve_02","ト書き","少しの沈黙。そして――"),
       line("r8_solve_03","花音","正解！",{logKind:"heroine"}),
       line("r8_return_01","ト書き","聞き慣れた声に、思わず顔を上げた。"),

@@ -77,11 +77,11 @@ test("H01 Room 6: moving to another scene invalidates pending travel",()=>{
 });
 
 function room7Harness(){
- const timers=[],events=[],status={textContent:""};
+ const timers=[],events=[],status={textContent:"",isConnected:true};
  const scene={classList:classList(),querySelector:s=>s===".r7-door-feedback"?status:null};
  const context={
   window:{},currentScene:"room07",room7State:{introSeen:true,doorExamined:true,booksSolved:true,completed:false,doorIndex:0},
-  r7DoorBusy:false,r7DoorTimer:null,
+  r7DoorBusy:false,r7DoorTimer:null,r7WrongDoorTimer:null,
   R7_DOORS:["寅","卯"],R7_SHORT_MEMORIES:{"寅":[{logId:"r7_mem_tiger_01"}]},
   game:{querySelector:s=>s===".r7-scene"?scene:null},
   setTimeout(callback,delay){const timer={callback,delay,cancelled:false};timers.push(timer);return timers.length;},
@@ -94,10 +94,10 @@ function room7Harness(){
   r7Lines(){return []},showEighthRoom(){}
  };
  vm.runInNewContext(
-  "var r7DoorBusy=false,r7DoorTimer=null;\n"+room7Door+"\n"+room7Resume,
+  "var r7DoorBusy=false,r7DoorTimer=null,r7WrongDoorTimer=null;\n"+room7Door+"\n"+room7Resume,
   context
  );
- return {context,timers,events,open:()=>context.r7Door("寅")};
+ return {context,timers,events,status,open:()=>context.r7Door("寅")};
 }
 test("H01 Room 7: a normal correct door retains its 1150ms memory handoff",()=>{
  const h=room7Harness();h.open();
@@ -128,4 +128,18 @@ test("H01 Room 7: an old door timer does not resume memory outside Room 7",()=>{
  const h=room7Harness();h.open();h.context.currentScene="room08";
  h.timers[0].callback();
  assert.deepEqual(h.events,[]);
+});
+
+test("Room 7 wrong-door text expires and cannot clear the next correct-door message",()=>{
+ const h=room7Harness();
+ h.context.r7Door("丑");
+ assert.equal(h.context.room7State.doorIndex,0);
+ assert.equal(h.status.textContent,"扉は開かない。");
+ assert.equal(h.timers[0].delay,1500);
+ h.timers[0].callback();
+ assert.equal(h.status.textContent,"");
+ h.context.r7Door("丑");
+ h.open();
+ assert.equal(h.timers[1].cancelled,true);
+ assert.equal(h.status.textContent,"扉が開き、静かに閉じた。");
 });

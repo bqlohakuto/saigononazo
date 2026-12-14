@@ -204,7 +204,7 @@ function showThirdRoomChat(){
    '<div class="r3-phone-lcd"><div class="r3-phone-status" aria-hidden="true"><span>▮▮▮</span><span>▰</span></div>'+
     '<header class="r3-app-header"><button type="button" class="device-close" aria-label="トークを閉じる">◀</button><h2>先輩</h2><span class="r3-header-spacer" aria-hidden="true"></span></header>'+
     '<div class="r3-chat-scroll" tabindex="0" role="region" aria-label="先輩との会話をスクロール"></div>'+
-    '<form class="r3-reply-form" aria-label="先輩に返信する"><input class="r3-reply-input" type="text" aria-label="返信の本文" placeholder="返信を入力" autocomplete="off" enterkeyhint="send"><button class="r3-reply-send" type="submit" aria-label="返信を送る">送信</button></form>'+
+    '<form class="r3-reply-form" aria-label="先輩に返信する"><input class="r3-reply-input" type="text" aria-label="返信の本文" placeholder="返信を入力" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="r3-reply-send" type="submit" aria-label="返信を送る">送信</button></form>'+
    '</div><div class="r3-phone-home" aria-hidden="true"></div></div>'+
   '<aside class="r3-companion-sheet" aria-label="トークと一緒に見る資料" hidden>'+
    '<div class="r3-companion-tabs"><button type="button" class="r3-show-morse" hidden>モールス対応表</button><button type="button" class="r3-show-letterboard" hidden>届いた画像</button></div>'+

@@ -129,6 +129,9 @@
       const prop=document.createElement('div');prop.className='memory-prop';stage.append(prop);
       const effect=document.createElement('div');effect.className='memory-effect';stage.append(effect);root.append(stage);
     }
+    const sketch=visual.logId.match(/^r5m(0(?:3[4-9]|4[0-5]))$/);
+    if(sketch)stage.dataset.sketch=Number(sketch[1])>=44?'pair':'single';
+    else delete stage.dataset.sketch;
     stage.dataset.location=visual.location;stage.dataset.layout=visual.layout||'standing';stage.dataset.effect=visual.effect||'';stage.dataset.presentation=visual.presentation||'scene';
     const bg=stage.querySelector('.memory-background');if(bg.getAttribute('src')!==visual.background)bg.src=visual.background;
     let sprite=root.querySelector('.memory-girl');

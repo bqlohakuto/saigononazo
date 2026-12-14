@@ -147,7 +147,12 @@
           img.classList.add('is-visible');
           setTimeout(()=>previous.forEach(old=>old.remove()),Math.max(0,immediate?0:(state.duration||300))+100);
         };
-        if(immediate||previous.length===0)show();
+        // Cut on the change of pose, once the standing artwork is decoded.
+        if(key==='reunion'&&previous.length){
+          img.style.setProperty('--r8-art-duration','0ms');
+          previous.forEach(old=>old.remove());
+          show();
+        }else if(immediate||previous.length===0)show();
         else requestAnimationFrame(()=>requestAnimationFrame(show));
       };
       if(img.decode)img.decode().then(reveal,reveal);else reveal();

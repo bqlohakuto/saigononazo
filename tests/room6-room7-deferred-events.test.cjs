@@ -141,5 +141,5 @@ test("Room 7 wrong-door text expires and cannot clear the next correct-door mess
  h.context.r7Door("丑");
  h.open();
  assert.equal(h.timers[1].cancelled,true);
- assert.equal(h.status.textContent,"扉が開き、静かに閉じた。");
+ assert.equal(h.status.textContent,"扉が静かに開いていく。");
 });

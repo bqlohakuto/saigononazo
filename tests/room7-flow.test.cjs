@@ -52,7 +52,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
   assert.equal(saved().doorIndex,i,'selecting a zodiac only adjusts the mechanism');
   click('#r7Door');
   assert.equal(saved().doorIndex,i+1,'touching the door commits the selected answer');
-  if(i<5){assert.ok(q('.r7-scene.is-door-opening'),'each intermediate correct door reacts visibly');assert.equal(q('.r7-door-feedback').textContent,'扉が開き、静かに閉じた。');assert.equal(q('#roomNextButton'),null,'memory waits for the door animation');assert.equal(saved().completed,false);
+  if(i<5){assert.ok(q('.r7-scene.is-door-opening'),'each intermediate correct door reacts visibly');assert.equal(q('.r7-door-feedback').textContent,'扉が静かに開いていく。');assert.equal(q('#roomNextButton'),null,'memory waits for the door animation');assert.equal(saved().completed,false);
     if(i===0){
       assert.equal(saved().shortMemory.zodiac,'寅','the accepted answer persists the pending memory before animation completes');
       const duringDoor=saved();run('showSeventhRoom('+JSON.stringify(duringDoor)+')');

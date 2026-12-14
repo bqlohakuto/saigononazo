@@ -172,10 +172,15 @@
 #game .r8-record-window{margin:0 auto;width:min(100%,800px);font-size:clamp(13px,1.9cqw,20px)}
 #game .r8-record-window header{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #d9ccb0;padding-bottom:6px}
 #game .r8-record-window h2{margin:0}
-#game .r8-record-scroll{max-height:48cqh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding-right:4px}
+#game .r8-record-scroll{max-height:48cqh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding-right:4px;
+ background:linear-gradient(#fffaf0 32%,transparent) center top/100% 32px no-repeat local,
+ linear-gradient(transparent,#fffaf0 68%) center bottom/100% 32px no-repeat local,
+ linear-gradient(#775b3540,transparent) center top/100% 12px no-repeat scroll,
+ linear-gradient(transparent,#775b3540) center bottom/100% 12px no-repeat scroll;
+}
 #game .r8-record-scroll h3{font-size:inherit;color:#615539;margin:10px 0 4px}
 #game .r8-record-entry{
- display:block;width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ display:block;width:100%;height:auto;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.45;
  border:1px solid #d9ccb0;background:#fffdf5;color:#35332e;margin:0 0 4px;
 }
 #game .r8-record-entry::before{content:"●";color:#9b8048;margin:0 .5em 0 .1em}

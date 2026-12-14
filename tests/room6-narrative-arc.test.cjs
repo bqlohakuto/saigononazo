@@ -43,8 +43,12 @@ test("the post-recollection scene keeps existing log IDs and offers Hana gratitu
 });
 test("the door is revealed precisely at the return narration, never during the memory",()=>{
  let lines,onEntry,shown=0;
+ const visible=new Set();const scene={classList:{
+  add:key=>visible.add(key),toggle:(key,on)=>on?visible.add(key):visible.delete(key)
+ }};
  const ctx={
   line:(id,speaker,text)=>({logId:id,speaker,text}),
+  room6State:{mapOpen:false,mapExpanded:true},renderR6(){},game:{querySelector:()=>scene},
   R6_MEMORY_AND_AFTER:[{logId:"r6_memory_full_086"},{logId:"r6_after_return_01_01"},{logId:"r6_after_001_01"}],
   showRoomDialog:(entries,_done,callback)=>{lines=entries;onEntry=callback;},
   r6RevealExit:()=>{shown++}
@@ -53,7 +57,14 @@ test("the door is revealed precisely at the return narration, never during the m
  ctx.r6CompleteTest();
  assert.ok(lines.some(x=>x.logId==="r6_final_lavender"));
  assert.equal(shown,0);
+ assert.equal(ctx.room6State.mapOpen,true);
+ assert.equal(ctx.room6State.mapExpanded,false);
+ onEntry({logId:"r6_complete_03_01"});
+ assert.ok(visible.has("r6-show-result"));
+ onEntry({logId:"r6_complete_04_01"});
+ assert.ok(visible.has("r6-map-light"));
  onEntry({logId:"r6_memory_full_086"});
+ assert.ok(!visible.has("r6-show-result"));
  assert.equal(shown,0,"not while a memory scene is showing");
  onEntry({logId:"r6_after_return_01_01"});
  assert.equal(shown,0,"not before the door is described");

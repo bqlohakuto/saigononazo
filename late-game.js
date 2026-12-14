@@ -344,6 +344,7 @@
     function playBoardCompletion(lines){
       completionPlaying=true;completionDigitVisible=true;completionLines=null;
       panel.querySelector('.device-close').click();
+      game.querySelector('#r5Scene')?.classList.add('is-r5-reveal-waiting');
       const revealIndex=lines.findIndex(item=>item.logId==='r5_board_complete_07');
       showRoomDialog(lines.slice(0,revealIndex>=0?revealIndex:lines.length),()=>r5PlayDoorReveal(lines,false));
     }
@@ -485,6 +486,7 @@
     if(!scene||!state.codeRevealed||state.doorUnlocked)return;
     const effect=document.createElement('div');effect.className='r5-door-reveal';
     effect.innerHTML='<svg class="r5-door-reveal-light" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M 310 260 Q 570 165 898 360" /></svg>';
+    scene.classList.remove('is-r5-reveal-waiting');
     scene.append(effect);scene.classList.add('is-r5-revealing');
     // The dialogue can grow without shifting the door effect's entry point.
     // Starting early repeats the clue/digits; otherwise start at the keypad reveal.
@@ -659,7 +661,7 @@
     line("r5m085","彼女","先に食べるね。"),
     line("r5m086","主人公","え。"),
     line("r5m087","彼女","冷める前に解いてね。"),
-    line("r5m088","主人公","解けるまで食べれないの？？"),
+    line("r5m088","主人公","解けるまで食べられないの？"),
     line("r5m089","彼女","頑張れ。"),
     line("r5m090","主人公","怒らせたかな……。"),
     line("r5m091","ト書き","彼女は声を上げて笑った。その笑い声を聞きながら、僕はもう一度、紙を見る。下手なウサギ。意味の分からない数字。妙に楽しそうな彼女。"),
@@ -1303,7 +1305,7 @@
   const R6_MEMORY_AND_AFTER=[
     line("r6_memory_full_001","ト書き","視界が、ゆっくりと色を取り戻していく。"),
     line("r6_memory_full_002","ト書き","夜。\n見慣れたリビング。"),
-    line("r6_memory_full_003","ト書き","ダイニングテーブルの上には、紙とペン。\n何かを書きかけたノートが広がっている。"),
+    line("r6_memory_full_003","ト書き","ダイニングテーブルに、マグカップが一つ。"),
     line("r6_memory_full_004","ト書き","玄関の扉を開け、部屋に入る。"),
     line("r6_memory_full_005","彼女","おかえりー。"),
     line("r6_memory_full_006","主人公","……ただいま。"),
@@ -1440,6 +1442,11 @@
     ],r6ConfirmExit);
   }
   function r6Complete(){
+    // Reopen even a folded map for the final move, then hide it before the memory.
+    room6State.mapOpen=true;
+    room6State.mapExpanded=false;
+    renderR6();
+    const scene=game.querySelector('.r6-scene');
     showRoomDialog([
       line("r6_complete_01","ト書き","H2に白を置く。最後に残っていた黒い床が、白へと変わる。"),
       line("r6_complete_02","主人公","……消えた"),
@@ -1451,6 +1458,9 @@
       line("r6_final_lavender","ト書き","光に包まれる中、ほのかにラベンダーの香りがした。"),
       ...R6_MEMORY_AND_AFTER
     ],()=>{room6State.memorySeen=true;room6State.completed=true;r6ExitRevealed=true;saveGame();renderR6();},entry=>{
+      const id=entry.logId||'';
+      scene?.classList.toggle('r6-show-result',id.startsWith('r6_complete_')||id.startsWith('r6_final_lavender'));
+      if(id.startsWith('r6_complete_04'))scene?.classList.add('r6-map-light');
       if(entry.logId?.startsWith('r6_after_001_'))r6RevealExit();
     });
   }
@@ -1604,7 +1614,7 @@
       line('r7_mem_boar_28','主人公・心の声','同じ部活で過ごす時間はなくなったけれど、先輩と話したいことは、まだたくさんあった。',{thought:true})
     ],
     酉:[
-      line('r7_mem_rooster_01','ト書き','休日の午後。僕は玄関で靴を履きながら、スマホに表示されたイベントの案内を確認していた。'),
+      line('r7_mem_rooster_01','ト書き','休日の午後。出かける前に、リビングでスマホを開き、イベントの案内を確認していた。'),
       line('r7_mem_rooster_02','彼女','ねえ、今日の謎解き、制限時間あるんだって'),
       line('r7_mem_rooster_03','主人公','そうなの？　時間内に解けるかな'),
       line('r7_mem_rooster_04','彼女','大丈夫でしょ。二人で挑戦するんだから'),
@@ -2142,7 +2152,7 @@
       // Each correct door visibly opens and closes. A dial setting alone is never an answer.
       const activeState=room7State;r7DoorBusy=true;
       scene?.classList.add('is-door-opening');
-      if(status)status.textContent='扉が開き、静かに閉じた。';
+      if(status)status.textContent='扉が静かに開いていく。';
       r7DoorTimer=setTimeout(()=>{
         r7DoorTimer=null;r7DoorBusy=false;
         scene?.classList.remove('is-door-opening');
@@ -2415,11 +2425,11 @@
       line("r8_032","ト書き","彼女の名前を呼ぼうとする。けれど、出てこない。"),
       line("r8_033","主人公","……っ"),
       line("r8_034","ト書き","喉まで出かかっているのに。確かに知っているはずなのに。どうしても、その名前だけが思い出せない。"),
-      line("r8_035","ト書き","その時。ふと違和感に気づく。さっきまでそこにあったはずの家具が、一つなくなっている。"),
+      line("r8_035","ト書き","その時。ふと違和感に気づく。彼女の後ろにある棚が、どこかおかしい。"),
       line("r8_036","主人公","……あれ"),
-      line("r8_037","ト書き","テレビがない。棚もない。いつの間にか、部屋の中のものが少しずつ減っている。"),
+      line("r8_037","ト書き","棚の端が、淡く光っている。目を凝らすと、向こうの壁が透けて見えた。"),
       line("r8_038","主人公","……部屋が……"),
-      line("r8_039","ト書き","さらにもう一つ。音もなく、家具が消える。"),
+      line("r8_039","ト書き","光の粒が、音もなく宙にほどけていく。"),
       line("r8_040","主人公","……これ、どういうこと？"),
       line("r8_041","ト書き","彼女は消えていく部屋を見回す。少しだけ寂しそうに笑う。"),
       line("r8_042","ハナ","……もう、時間がないみたい"),
@@ -2576,6 +2586,7 @@
       }
       o.remove();room8State.solved=true;saveGame();r8SolvedDialogue();
     };
+    $("#r8Answer").addEventListener("input",()=>{$("#r8Feedback").textContent=""});
     $("#r8Submit").onclick=submit;
     $("#r8Answer").addEventListener("keydown",e=>{
       if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit()}
@@ -2780,9 +2791,9 @@
       line("r8_epilogue_home_notebook","ト書き","机の上には、彼女が書きためたノートがあった。"),
       line("r8_epilogue_07","ト書き","作りかけの謎。何度も引き直した線。小さな書き込み。ページをめくるたびに、彼女の姿が浮かんだ。"),
       line("r8_epilogue_08","ト書き","パソコンの前に座り、ノートを広げた。"),
-      line("r8_epilogue_create_01","ト書き","彼女の書いた謎を、一つずつ画面に映していく。"),
+      line("r8_epilogue_create_01","ト書き","彼女の書いた謎を、一つずつゲームにしていく。"),
       line("r8_epilogue_create_02","ト書き","思うように動かない仕掛けを、何度も作り直す。"),
-      line("r8_epilogue_create_03","ト書き","ノートの端に、小さなウサギの絵が描かれていた。"),
+      line("r8_epilogue_create_03","ト書き","ノートの見開きに、大きなウサギの絵が描かれていた。"),
       line("r8_epilogue_create_04","主人公","……ウサギの絵も上手くなったな、まだ変だけど"),
       line("r8_epilogue_create_05","ト書き","思わず、小さく笑ってしまった。"),
       line("r8_epilogue_create_06","ト書き","また画面に向き直る。"),

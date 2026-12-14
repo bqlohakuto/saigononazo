@@ -2521,7 +2521,7 @@
               <button type="button" id="r8NextHint" class="late-sub-action">さらにヒントを見る</button>
             </div>
           </div>
-          <label class="r8-answer">答え<input id="r8Answer" type="text" autocomplete="off" maxlength="12"></label>
+          <label class="r8-answer">答え<input id="r8Answer" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="12"></label>
           <button type="button" class="late-main-action" id="r8Submit">解答</button><p id="r8Feedback" role="status"></p>
         </div>
       </div>

@@ -50,6 +50,7 @@
   let lastTextTick=-Infinity,correctUntil=0;
   function stopTextTick(){stop("textTyping");lastTextTick=-Infinity;}
   function textTick(){
+    if(document.querySelector?.(".room3-chat-overlay")){stopTextTick();return false;}
     if(!context||context.state!=="running"||document.hidden||categoryVolumes.se===0)return false;
     const now=context.currentTime;
     if(now-lastTextTick<.055||playing.has("textTyping"))return false;
@@ -57,7 +58,7 @@
     const entry={requestedAt:Date.now()};playing.set("textTyping",entry);
     return loadBuffer("textTyping").then(buffer=>{
       if(playing.get("textTyping")!==entry)return false;
-      if(!buffer||document.hidden||context.state!=="running"||Date.now()-entry.requestedAt>200){stop("textTyping");return false;}
+      if(!buffer||document.hidden||document.querySelector?.(".room3-chat-overlay")||context.state!=="running"||Date.now()-entry.requestedAt>200){stop("textTyping");return false;}
       entry.source=context.createBufferSource();entry.gain=context.createGain();
       entry.source.buffer=buffer;entry.source.loop=false;
       entry.gain.gain.value=sounds.textTyping.gain*categoryVolumes.se;

@@ -596,7 +596,7 @@ function inspectPiano(){
  });
 }
 
-function activateDeviceModal(overlay,openerId,initialFocus,onClose){
+function activateDeviceModal(overlay,openerId,initialFocus,onClose,onEscape){
  const room=game.querySelector(".room"),opener=document.getElementById(openerId);
  const wasInert=room?.inert||false;
  if(room)room.inert=true;
@@ -631,7 +631,7 @@ function activateDeviceModal(overlay,openerId,initialFocus,onClose){
  function onKeyDown(event){
   if(game.querySelector(".design-overlay,.save-slot-overlay"))return;
   if(event.key==="Escape"){
-   event.preventDefault();event.stopImmediatePropagation();close();
+   event.preventDefault();event.stopImmediatePropagation();if(!onEscape?.())close();
   }else if(event.key==="Tab"){
    event.preventDefault();event.stopImmediatePropagation();
    const buttons=controls(),index=buttons.indexOf(document.activeElement);

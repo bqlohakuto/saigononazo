@@ -2073,6 +2073,15 @@ body{background:#0b1322!important;display:grid;place-items:center}
 #game .r4-moon-illustration{display:block;width:32%;height:auto;aspect-ratio:1;max-width:130px;min-height:0;flex-shrink:0;overflow:hidden;border-radius:50%}
 #game .r4-moon-caption{display:flex;align-items:center;justify-content:flex-start;gap:clamp(5px,.8cqw,9px);flex:none;min-width:0;max-width:100%}
 #game .r4-moon-caption .r4-reference-flag{height:18px;width:auto;max-width:31px;flex:none;filter:none}
+#game .r4-flag-open{width:100%;padding:3px 5px!important;min-height:26px;min-width:0;background:#162d38!important;border:1px solid #819591!important;color:inherit!important;cursor:zoom-in;text-align:left}
+#game .r4-flag-open strong{min-width:0;overflow-wrap:anywhere}
+#game .r4-flag-open:hover{border-color:#ebd7aa!important}
+#game .r4-world-exhibit header[hidden],#game .r4-world-countries[hidden],#game .r4-flag-detail[hidden]{display:none!important}
+#game .r4-flag-detail{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(6px,1cqh,12px)}
+#game .r4-flag-detail header{flex:none;justify-content:space-between;gap:8px}
+#game .r4-flag-back{background:#243d4a!important;color:#f6ead1!important;border:1px solid #ae9062!important;padding:5px 12px!important;flex:none}
+#game .r4-flag-large{flex:1;min-height:0;min-width:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:clamp(4px,1cqh,10px);background:#0b1a24}
+#game .r4-flag-large .r4-reference-flag{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;filter:none}
 #game .r4-reference-flag{display:block;width:auto;height:clamp(35px,10cqh,68px);max-width:85%;flex-shrink:1;min-height:0;filter:drop-shadow(0 2px 1px #0008)}
 #game .r4-world-country strong{font:900 clamp(11px,1.55cqw,19px)/1.2 "DotGothic16",sans-serif;color:#fff4d9;letter-spacing:.06em;-webkit-text-stroke:.25px currentColor}
 #game .r4-moon-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(3px,.7cqh,7px)}

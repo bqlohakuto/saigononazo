@@ -334,7 +334,8 @@
       lines.forEach(entry=>{
         const p=document.createElement('p');
         if(entry.speaker!=='ト書き'&&entry.speaker!=='システム'){
-          const name=document.createElement('b');name.textContent=GameLog.displaySpeaker(entry.speaker,entry.thought);p.append(name);
+          const displayedSpeaker=GameLog.displaySpeaker(entry.speaker,entry.thought);
+          if(displayedSpeaker){const name=document.createElement('b');name.textContent=displayedSpeaker;p.append(name);}
         }
         p.append(document.createTextNode(entry.text));feedback.append(p);if(log)recordLog(entry);
       });

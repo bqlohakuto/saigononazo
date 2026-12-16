@@ -101,8 +101,8 @@ test("restoring old Room 7 narration uses first person while preserving unrelate
 test("player labels stay in first person and do not reveal the entered name", () => {
   const log=loadGameLog();
   assert.equal(log.displaySpeaker("主人公"),"僕");
-  assert.equal(log.displaySpeaker("主人公・心の声",true),"心の声");
-  assert.equal(log.displaySpeaker("主人公",true),"心の声");
+  assert.equal(log.displaySpeaker("主人公・心の声",true),"");
+  assert.equal(log.displaySpeaker("主人公",true),"");
   assert.equal(log.displaySpeaker("先輩"),"先輩");
 });
 

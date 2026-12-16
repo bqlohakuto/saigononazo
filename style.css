@@ -22,7 +22,7 @@ body{background:#000;color:#fff;font-family:"Hiragino Mincho ProN","Yu Mincho",s
 .message-row.character{flex-direction:column;align-items:flex-start;gap:5px}.message.character{background:#fff9ed;color:#443c30;border-color:#d8c9ae}.message-speaker{padding-left:10px;font-size:14px;color:#695d4e}.message-row.player .message-speaker{padding:0 10px 0 0;color:#4f7182}
 .room-exit-menu{display:grid;gap:16px;color:#38312f}.room-exit-menu h2{padding-right:28px}.room-exit-menu>button:not(.device-close){padding:14px;border:1px solid #c9bdb6;border-radius:10px;background:#fffdfa;color:#38312f;font:inherit;cursor:pointer}.room-transition-overlay{background:rgba(255,255,255,.96)}
 .message.player{background:#eaf5fc;color:#2f4653;border-color:#94c5df}
-.message-row.player.thought .message,.message.player.thought,.message-row.player[aria-label="僕の心の声"] .message{background:#fbfdff;color:#516773;border-color:#9db9c7;border-style:dashed;font-style:italic}
+.message-row.player.thought .message,.message.player.thought{background:#fbfdff;color:#516773;border-color:#9db9c7;border-style:dashed;font-style:italic}
 .message.narration{max-width:92%;background:#fff;color:#333;border-color:#dedede}
 .message.system{max-width:92%;background:#eceeef;color:#333;border-color:#ced2d6}
 .dialog-controls{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;gap:14px;padding-top:12px}

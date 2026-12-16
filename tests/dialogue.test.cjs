@@ -267,8 +267,8 @@ test("speaker and inner-thought classification exposes matching visual and acces
     [heroine("声"), "heroine", "ハナのセリフ"],
     [{ speaker: "ト書き", text: "文" }, "narration", "地の文"],
     [{ speaker: "システム", text: "文" }, "system", "システム"],
-    [{ speaker: "主人公", thought: true, text: "心" }, "player", "僕の心の声"],
-    [{ speaker: "ト書き", thought: true, text: "心" }, "player", "僕の心の声"]
+    [{ speaker: "主人公", thought: true, text: "心" }, "player", "僕"],
+    [{ speaker: "ト書き", thought: true, text: "心" }, "player", "僕"]
   ];
   const d = h.start(entries.map(([line]) => line));
   for (const [line, kind, label] of entries) {

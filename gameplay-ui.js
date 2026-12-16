@@ -185,10 +185,11 @@
     entries.forEach(entry => {
       const row = document.createElement("article");
       row.className = `gameplay-log-row ${entry.kind || "system"}${entry.thought ? " thought" : ""}${activeConfig?.highlightLogEntry?.(entry) ? " final-clue" : ""}`;
-      if (entry.speaker) {
+      const displayedSpeaker = GameLog.displaySpeaker(entry.speaker, entry.thought);
+      if (displayedSpeaker) {
         const speaker = document.createElement("p");
         speaker.className = "gameplay-log-speaker";
-        speaker.textContent = GameLog.displaySpeaker(entry.speaker, entry.thought);
+        speaker.textContent = displayedSpeaker;
         row.appendChild(speaker);
       }
       const text = document.createElement("p");

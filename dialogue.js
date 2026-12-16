@@ -80,7 +80,7 @@ const Dialogue=(()=>{
    const displayedSpeaker=typeof window!=="undefined"&&line.speaker==="ハナ"?(window.HanaIdentity?.getName()||line.speaker):line.speaker;
    const row=document.createElement("div");
    row.className=`message-row ${kind}${kind==="player"&&line.thought?" thought":""}`;
-   row.setAttribute("aria-label",kind==="player"?(line.thought?"僕の心の声":"僕のセリフ"):kind==="heroine"?`${displayedSpeaker||"ハナ"}のセリフ`:kind==="character"?`${line.speaker}のセリフ`:kind==="narration"?"地の文":line.speaker||"案内");
+   row.setAttribute("aria-label",kind==="player"?(line.thought?"僕":"僕のセリフ"):kind==="heroine"?`${displayedSpeaker||"ハナ"}のセリフ`:kind==="character"?`${line.speaker}のセリフ`:kind==="narration"?"地の文":line.speaker||"案内");
    if(kind==="character"||kind==="heroine"){
     const label=document.createElement("span");label.className="message-speaker";label.textContent=displayedSpeaker;row.appendChild(label);
    }
@@ -144,7 +144,7 @@ const Dialogue=(()=>{
   function appendLogEntry(entry){
    const kind=entry.kind||kindOf(entry),row=document.createElement("div"),text=document.createElement("div");
    row.className=`message-row ${kind}${kind==="player"&&entry.thought?" thought":""}`;
-   row.setAttribute("aria-label",kind==="player"?(entry.thought?"僕の心の声":"僕のセリフ"):kind==="heroine"?`${entry.speaker||"ハナ"}のセリフ`:kind==="character"?`${entry.speaker}のセリフ`:kind==="narration"?"地の文":entry.speaker||"案内");
+   row.setAttribute("aria-label",kind==="player"?(entry.thought?"僕":"僕のセリフ"):kind==="heroine"?`${entry.speaker||"ハナ"}のセリフ`:kind==="character"?`${entry.speaker}のセリフ`:kind==="narration"?"地の文":entry.speaker||"案内");
    if(kind==="character"||kind==="heroine"){
     const label=document.createElement("span");label.className="message-speaker";label.textContent=entry.speaker;row.appendChild(label);
    }

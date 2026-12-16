@@ -252,7 +252,7 @@
         const description=(first.text||'').replace(/\s+/g,' ').trim().slice(0,48);
         const title=row.category==='investigation'
           ?(first.target?first.target+' — ':'')+description
-          :(first.thought?'心の声':first.speaker==='主人公'?'僕':first.speaker==='ト書き'?'情景':first.speaker||'会話')+' — '+description;
+          :first.thought?description:(first.speaker==='主人公'?'僕':first.speaker==='ト書き'?'情景':first.speaker||'会話')+' — '+description;
         const b=button('',()=>detail(recordPage*perPage+i),'design-record');
         b.classList.toggle('final-clue',flag);
         if(flag)b.append(document.createTextNode('● '));

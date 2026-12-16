@@ -7,7 +7,7 @@ const GameLog=(()=>{
  let entries=[],seenIds=new Set();
  const kindOf=line=>line.speaker==="主人公"||line.thought?"player":["ハナ","花音"].includes(line.speaker)?"heroine":line.speaker==="ト書き"?"narration":line.logType==="dialogue"?"character":"system";
  function displaySpeaker(speaker,thought=false){
-  if(thought||speaker==="主人公・心の声")return "心の声";
+  if(thought||speaker==="主人公・心の声")return "";
   return speaker==="主人公"?"僕":speaker;
  }
  function entryFor(line){

@@ -119,7 +119,7 @@ const room3NextRoomLines=[
 ];
 function showThirdRoom(savedState){
  Dialogue.stop();firstRoomState=undefined;room2State=undefined;currentScene="room03";GameAudio.syncSceneMusic?.(currentScene);
- room3State={view:"front",doorInspected:false,deskInspected:false,bedInspected:false,shelfInspected:false,trumpetInspected:false,trumpetAwakeTalkSeen:false,phoneInspected:false,chatRead:false,morseSolved:false,puzzleAttempts:0,hanaVisits:0,hintLevel:0,unlocked:false,highlightEnabled:true,memorySeen:false,morseChartNoticeSeen:false,morseChartLogged:false,nextRoomTransitionSeen:false,...savedState};
+ room3State={view:"front",doorInspected:false,deskInspected:false,bedInspected:false,shelfInspected:false,trumpetInspected:false,trumpetAwakeTalkSeen:false,phoneInspected:false,chatRead:false,morseSolved:false,boardMarks:[],puzzleAttempts:0,hanaVisits:0,hintLevel:0,unlocked:false,highlightEnabled:true,memorySeen:false,morseChartNoticeSeen:false,morseChartLogged:false,nextRoomTransitionSeen:false,...savedState};
  if(room3State.unlocked)room3State.morseSolved=true;
  game.innerHTML=`<main class="room room-three room3-arriving ${room3State.unlocked?"is-restored":""}" aria-label="第三の部屋">
   <header class="room-header"><p class="room-label">第三の部屋</p><p class="room-color-status">${room3State.unlocked?"記憶を取り戻した部屋":"静かな部屋"}</p></header>
@@ -209,7 +209,7 @@ function showThirdRoomChat(){
   '<aside class="r3-companion-sheet" aria-label="トークと一緒に見る資料" hidden>'+
    '<div class="r3-companion-tabs"><button type="button" class="r3-show-morse" hidden>モールス対応表</button><button type="button" class="r3-show-letterboard" hidden>届いた画像</button></div>'+
    '<div class="r3-companion-content"><div class="r3-inline-morse r3-morse-chart" hidden><div class="r3-morse-grid" role="list" aria-label="AからZのモールス信号対応表"></div><p class="r3-morse-legend">・ 短点　　－ 長点</p></div>'+
-   '<div class="r3-large-letterboard" hidden><img src="images/items/room03-chat-letterboard.svg" alt="先輩から送られた10行10列の文字盤"></div>'+
+   '<div class="r3-large-letterboard" hidden><div class="r3-board-area"><div class="r3-board-paper"><img draggable="false" src="images/items/room03-chat-letterboard.svg" alt="先輩から送られた10行10列の文字盤"><div class="r3-mark-grid"></div></div></div><span>文字を押して印をつける・消す</span></div>'+
    '</div>'+
   '</aside></section>';
  game.appendChild(overlay);
@@ -228,6 +228,22 @@ function showThirdRoomChat(){
   for(const mark of code){const signal=document.createElement("i");signal.className=mark==="・"?"morse-dot":"morse-dash";signals.appendChild(signal)}
   cell.append(label,signals);grid.appendChild(cell);
  }
+ const markGrid=largeBoard.querySelector(".r3-mark-grid");
+ const marks=new Set(room3State.boardMarks);
+ ROOM3_BOARD.flat().forEach((letter,index)=>{
+  const cell=document.createElement("button");
+  cell.type="button";
+  cell.setAttribute("aria-label",Math.floor(index/10)+1+"行"+(index%10+1)+"列 "+letter);
+  cell.setAttribute("aria-pressed",String(marks.has(index)));
+  cell.addEventListener("click",()=>{
+   if(marks.has(index))marks.delete(index);
+   else marks.add(index);
+   cell.setAttribute("aria-pressed",String(marks.has(index)));
+   room3State.boardMarks=[...marks];
+   saveGame();
+  });
+  markGrid.appendChild(cell);
+ });
  let referenceMode=room3State.morseSolved?"letterboard":"morse";
  const showReference=mode=>{
   referenceMode=mode;

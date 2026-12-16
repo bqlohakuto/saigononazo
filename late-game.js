@@ -334,7 +334,8 @@
       lines.forEach(entry=>{
         const p=document.createElement('p');
         if(entry.speaker!=='ト書き'&&entry.speaker!=='システム'){
-          const name=document.createElement('b');name.textContent=entry.speaker;p.append(name);
+          const displayedSpeaker=GameLog.displaySpeaker(entry.speaker,entry.thought);
+          if(displayedSpeaker){const name=document.createElement('b');name.textContent=displayedSpeaker;p.append(name);}
         }
         p.append(document.createTextNode(entry.text));feedback.append(p);if(log)recordLog(entry);
       });
@@ -2738,7 +2739,7 @@
         line("r8_end_01","ト書き","僕は最後の扉を開いた。"),
         line("r8_end_02","ト書き","扉の向こうへ一歩踏み出し、振り返った。"),
         line("r8_end_02_light","ト書き","花音の姿が、光に包まれていく。"),
-        line("r8_end_03","花音","じゃあね、"+(playerName||"主人公"),{logKind:"heroine"}),
+        line("r8_end_03","花音",playerName&&playerName!=="主人公"?"じゃあね、"+playerName:"じゃあね",{logKind:"heroine"}),
         line("r8_end_name_01","ト書き","あのとき聞こえなかった名前が、今度ははっきり聞こえた。"),
         line("r8_end_name_02","主人公・心の声","……そうだ。僕の名前だ。",{thought:true}),
         line("r8_end_04","主人公","……花音"),

@@ -96,3 +96,19 @@ test("restoring old Room 7 narration uses first person while preserving unrelate
   assert.equal(restored[7].text,"僕は、隣を歩く先輩を見た。");
   assert.ok(restored.every((entry,index)=>entry.order===index));
 });
+
+
+test("player labels stay in first person and do not reveal the entered name", () => {
+  const log=loadGameLog();
+  assert.equal(log.displaySpeaker("主人公"),"僕");
+  assert.equal(log.displaySpeaker("主人公・心の声",true),"");
+  assert.equal(log.displaySpeaker("主人公",true),"");
+  assert.equal(log.displaySpeaker("先輩"),"先輩");
+});
+
+test("old Room 4 narration and unnamed farewell are corrected on restore", () => {
+  const log=loadGameLog();
+  log.restore([{id:"r4a16",text:"主人公は扉へと歩き出す。今はただ、少しでも早く先へ進みたかった。",speaker:"ト書き",type:"narration"},{id:"r8_end_03",text:"じゃあね、主人公",speaker:"花音",type:"dialogue"}]);
+  assert.equal(log.list()[0].text,"僕は扉へと歩き出す。今はただ、少しでも早く先へ進みたかった。");
+  assert.equal(log.list()[1].text,"じゃあね");
+});

@@ -186,6 +186,9 @@ function inspectThirdRoomDesk(){
  renderThirdRoomView(); // Reveal the phone marker only after the desk investigation.
  showRoomDialog([{logId:"room3_desk_01",logType:"investigation",speaker:"ト書き",text:"黒い天板の机だ。一人で組み立てるのに2時間かかったことを思い出す。"},{logId:"room3_desk_02",logType:"narration",speaker:"主人公",thought:true,text:"どうして、そんなことを覚えているんだろう。"},{logId:"room3_desk_03",logType:"investigation",speaker:"ト書き",text:"机の上にはスマートフォンが置かれている。"}]);
 }
+function room3ReplyLengthHint(morseSolved){
+ return morseSolved?"答え：かな7文字":"答え：英字15文字／かな9文字";
+}
 function room3ReplyIsCorrect(text,stage){
  const answer=(text||"").normalize("NFKC").trim().replace(/[\s　、。・]/gu,"");
  if(stage==="morse"){
@@ -204,7 +207,7 @@ function showThirdRoomChat(){
    '<div class="r3-phone-lcd"><div class="r3-phone-status" aria-hidden="true"><span>▮▮▮</span><span>▰</span></div>'+
     '<header class="r3-app-header"><button type="button" class="device-close" aria-label="トークを閉じる">◀</button><h2>先輩</h2><span class="r3-header-spacer" aria-hidden="true"></span></header>'+
     '<div class="r3-chat-scroll" tabindex="0" role="region" aria-label="先輩との会話をスクロール"></div>'+
-    '<form class="r3-reply-form" aria-label="先輩に返信する"><input class="r3-reply-input" type="text" aria-label="返信の本文" placeholder="返信を入力" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="r3-reply-send" type="submit" aria-label="返信を送る">送信</button></form>'+
+    '<form class="r3-reply-form" aria-label="先輩に返信する"><p class="r3-reply-length" id="r3ReplyLength" aria-live="polite"></p><input class="r3-reply-input" type="text" aria-label="返信の本文" aria-describedby="r3ReplyLength" placeholder="返信を入力" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="r3-reply-send" type="submit" aria-label="返信を送る">送信</button></form>'+
    '</div><div class="r3-phone-home" aria-hidden="true"></div></div>'+
   '<aside class="r3-companion-sheet" aria-label="トークと一緒に見る資料" hidden>'+
    '<div class="r3-companion-tabs"><button type="button" class="r3-show-morse" hidden>モールス対応表</button><button type="button" class="r3-show-letterboard" hidden>届いた画像</button></div>'+
@@ -215,7 +218,7 @@ function showThirdRoomChat(){
  game.appendChild(overlay);
  globalThis.GameAudio?.stopTextTick?.();
  const stream=overlay.querySelector(".r3-chat-scroll"),form=overlay.querySelector(".r3-reply-form"),
-  input=overlay.querySelector(".r3-reply-input"),send=overlay.querySelector(".r3-reply-send"),
+  input=overlay.querySelector(".r3-reply-input"),send=overlay.querySelector(".r3-reply-send"),replyLength=overlay.querySelector(".r3-reply-length"),
   chart=overlay.querySelector(".r3-inline-morse"),grid=chart.querySelector(".r3-morse-grid"),
   largeBoard=overlay.querySelector(".r3-large-letterboard"),sheet=overlay.querySelector(".r3-companion-sheet"),tabs=overlay.querySelector(".r3-companion-tabs"),workspace=overlay.querySelector(".r3-chat-workspace"),
   chartTab=overlay.querySelector(".r3-show-morse"),boardTab=overlay.querySelector(".r3-show-letterboard");
@@ -246,6 +249,7 @@ function showThirdRoomChat(){
  });
  let referenceMode=room3State.morseSolved?"letterboard":"morse";
  const showReference=mode=>{
+  replyLength.textContent=room3ReplyLengthHint(room3State.morseSolved);
   referenceMode=mode;
   const canChart=room3State.shelfInspected,canBoard=room3State.morseSolved;
   // The reference frame itself does not exist visually until an item is found.
@@ -269,8 +273,9 @@ function showThirdRoomChat(){
  const appendMessage=(sender,message,index)=>{
   const article=document.createElement("article");
   article.className=(index===undefined?"r3-text-message":"room3-chat-message")+" "+(sender==="先輩"?"senpai":"player");
-  article.setAttribute("aria-label",index===undefined?sender:(index+1)+"通目、"+sender);
-  const name=document.createElement("small");name.textContent=sender;
+  const displayedSender=GameLog.displaySpeaker(sender);
+  article.setAttribute("aria-label",index===undefined?displayedSender:(index+1)+"通目、"+displayedSender);
+  const name=document.createElement("small");name.textContent=displayedSender;
   const bubble=document.createElement("p");bubble.textContent=message;
   article.append(name,bubble);stream.appendChild(article);return article;
  };

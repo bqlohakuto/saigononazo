@@ -229,7 +229,7 @@
     heading.textContent = title;
     const summary = document.createElement("p");
     summary.className = "save-slot-summary";
-    summary.textContent = entry ? `${sceneLabel(entry.saved)} / ${entry.saved.playerName || "主人公"}` : "データなし";
+    summary.textContent = entry ? sceneLabel(entry.saved) : "データなし";
     const time = document.createElement("p");
     time.className = "save-slot-time";
     time.textContent = entry ? formatSavedAt(entry.raw) : "";

@@ -158,6 +158,7 @@ async function finishDialogue(page){
  const reply=page.locator('.r3-reply-input'),send=page.locator('.r3-reply-send');
  assert.equal(await page.locator('.room3-answer-input,.room3-final-input').count(),0,'The old standalone puzzle entry no longer exists');
  assert.equal(await reply.count(),1,'The smartphone conversation ends with one reply field');
+  assert.equal(await page.locator('.r3-reply-length').textContent(),'答え：英字15文字／かな9文字','The first puzzle shows its answer length before input');
  assert.equal(await reply.evaluate(el=>el===document.activeElement),false,'No unwanted mobile keyboard when chat opens');
  assert.equal(await page.locator('.r3-inline-morse').isVisible(),true,'The collected A-Z Morse chart stays beside the phone');
  assert.equal(await page.locator('.r3-companion-sheet').isVisible(),true,'Discovered Morse reference creates the companion display');
@@ -168,6 +169,7 @@ async function finishDialogue(page){
  await page.screenshot({path:path.join(dir,'chat-with-morse-chart.png')});
  await reply.fill('オナジモジノアイダ');await send.click();
  assert.equal(await page.evaluate(()=>room3State.morseSolved),true,'First correct reply decodes the message');
+  assert.equal(await page.locator('.r3-reply-length').textContent(),'答え：かな7文字','The next puzzle immediately updates the answer length');
  assert.equal(await page.locator('.r3-board-preview').count(),1,'Senpai sends the 10x10 image as a chat attachment');
  assert.equal(await page.locator('.r3-companion-tabs').isVisible(),true,'Only after receipt do both reference tabs appear');
  assert.equal(await page.locator('.r3-show-letterboard').isVisible(),true);
@@ -179,6 +181,7 @@ async function finishDialogue(page){
  await page.locator('#r3Phone').click();
  assert.equal(await stream.evaluate(el=>el.scrollTop),0,'C04: reopening with a saved correct reply starts at the first message');
  assert.equal(await page.locator('.r3-board-preview').count(),1,'C04: saved reply and received board survive reopening');
+  assert.equal(await page.locator('.r3-reply-length').textContent(),'答え：かな7文字','Reopening retains the second puzzle length');
  assert.equal(await page.locator('.r3-reply-input').evaluate(el=>el===document.activeElement),false,'C04: no keyboard pop-up on reopening');
  await page.screenshot({path:path.join(dir,'smartphone-saved-replies-at-top.png')});
  await page.locator('.r3-show-morse').click();

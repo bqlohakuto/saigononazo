@@ -148,12 +148,12 @@ const R4_FLAG_EXHIBIT=[
  {id:"BELGIUM",name:"ベルギー",axis:"vertical",aspect:15/13,bands:[["black",1],["yellow",1],["red",1]]},
  {id:"POLAND",name:"ポーランド",axis:"horizontal",aspect:1.6,bands:[["white",1],["red",1]]},
  {id:"THAILAND",name:"タイ",axis:"horizontal",aspect:1.5,bands:[["red",1],["white",1],["blue",2],["white",1],["red",1]]},
- {id:"CHINA",name:"中国",flagCrop:[303,461,55,36]},
+ {id:"CHINA",name:"中国",image:"images/exhibits/room04/flags/china.svg"},
  {id:"GERMANY",name:"ドイツ",flagLabel:"ドイツの国旗（上から黒・赤・金）",axis:"horizontal",aspect:5/3,bands:[["black",1],["red",1],["gold",1]]},
- {id:"FRANCE",name:"フランス",flagCrop:[546,790,55,37]},
- {id:"UNITED KINGDOM",name:"イギリス",flagCrop:[789,790,55,37]},
- {id:"UNITED STATES",name:"アメリカ",flagCrop:[1034,790,55,37]},
- {id:"INDIA",name:"インド",flagCrop:[1278,790,55,37]},
+ {id:"FRANCE",name:"フランス",image:"images/exhibits/room04/flags/france.svg"},
+ {id:"UNITED KINGDOM",name:"イギリス",image:"images/exhibits/room04/flags/united-kingdom.svg"},
+ {id:"UNITED STATES",name:"アメリカ",image:"images/exhibits/room04/flags/united-states.svg"},
+ {id:"INDIA",name:"インド",image:"images/exhibits/room04/flags/india.svg"},
  {id:"SPAIN",name:"スペイン",aspect:1.5,image:"images/exhibits/room04/flags/spain.svg",shares:[["red",0.520165625496],["yellow",0.45577120888],["white",0.011883840886],["black",0.00850602271],["blue",0.002046386561],["pink",0.001395801423],["green",0.000231114044]]}
 ];
 const R4_LIGHT_CLUES=[{country:"POLAND",position:3},{country:"SPAIN",position:4},{country:"BELGIUM",position:4},{country:"THAILAND",position:2},{country:"ITALY",position:2}];
@@ -173,7 +173,6 @@ function r4ColorRatioPuzzle(){
  }).join('')+'</div>';
 }
 function r4ReferenceFlag(entry){
- if(entry.flagCrop)return r4MoonAtlasCrop(entry.flagCrop,'r4-reference-flag',entry.id+' flag');
  if(entry.image)return '<img class="r4-reference-flag" src="'+entry.image+'" alt="'+entry.name+'の国旗">';
  const width=160,height=width/entry.aspect;let shapes='';
  if(entry.bands){
@@ -206,13 +205,32 @@ function r4MoonAtlasCrop(rect,className,label){
 function r4Moon(){
  if(game.querySelector('.device-overlay,.room-dialog-overlay,.design-overlay,.inspection-overlay'))return;
  const overlay=document.createElement('div');overlay.className='device-overlay r4-world-overlay';
- overlay.innerHTML='<section class="r4-world-exhibit" aria-label="World moon views"><header><nav class="r4-moon-pages" aria-label="展示のページ"><button type="button" data-moon-step="-1" aria-label="前のページ">◀</button><output aria-live="polite">1 / 2</output><button type="button" data-moon-step="1" aria-label="次のページ">▶</button></nav><button type="button" class="device-close" aria-label="展示を閉じる">戻る</button></header><div class="r4-world-countries"></div></section>';
- let page=0;
+ overlay.innerHTML='<section class="r4-world-exhibit" aria-label="World moon views"><header><nav class="r4-moon-pages" aria-label="展示のページ"><button type="button" data-moon-step="-1" aria-label="前のページ">◀</button><output aria-live="polite">1 / 2</output><button type="button" data-moon-step="1" aria-label="次のページ">▶</button></nav><button type="button" class="device-close" aria-label="展示を閉じる">戻る</button></header><div class="r4-world-countries"></div><div class="r4-flag-detail" hidden><header><h2 class="r4-flag-title"></h2><button type="button" class="r4-flag-back">一覧に戻る</button></header><div class="r4-flag-large"></div></div></section>';
+ let page=0,flagTrigger=null;
+ const exhibit=overlay.querySelector(".r4-world-exhibit"),listHeader=exhibit.querySelector("header"),countries=exhibit.querySelector(".r4-world-countries"),detail=exhibit.querySelector(".r4-flag-detail"),flagTitle=detail.querySelector(".r4-flag-title"),flagLarge=detail.querySelector(".r4-flag-large"),flagBack=detail.querySelector(".r4-flag-back");
+ const closeFlag=()=>{
+  if(detail.hidden)return false;
+  detail.hidden=true;flagLarge.replaceChildren();
+  listHeader.hidden=false;countries.hidden=false;
+  flagTrigger?.focus({preventScroll:true});flagTrigger=null;
+  return true;
+ };
+ flagBack.addEventListener("click",closeFlag);
+ const openFlag=(entry,trigger)=>{
+  flagTrigger=trigger;flagTitle.textContent=entry.name+"の国旗";
+  flagLarge.innerHTML=r4ReferenceFlag(entry);
+  listHeader.hidden=true;countries.hidden=true;detail.hidden=false;
+  flagBack.focus({preventScroll:true});
+ };
  const render=()=>{
   overlay.querySelector('.r4-world-countries').innerHTML=R4_FLAG_EXHIBIT.slice(page*6,page*6+6).map(entry=>{
    const [title,description]=R4_MOON_DESCRIPTIONS[entry.id];
-   return '<article class="r4-world-country">'+r4MoonAtlasCrop(R4_MOON_CROPS[entry.id],'r4-moon-illustration','Moon view in '+entry.id)+'<div class="r4-moon-copy"><div class="r4-moon-caption">'+r4ReferenceFlag(entry)+'<strong lang="en">'+entry.id+'</strong></div><h3>'+title+'</h3><p>'+description+'</p></div></article>';
+   return '<article class="r4-world-country">'+r4MoonAtlasCrop(R4_MOON_CROPS[entry.id],'r4-moon-illustration','Moon view in '+entry.id)+'<div class="r4-moon-copy"><button type="button" class="r4-moon-caption r4-flag-open" data-flag="'+entry.id+'" aria-label="'+entry.name+'の国旗を拡大" title="国旗を拡大">'+r4ReferenceFlag(entry)+'<strong lang="en">'+entry.id+'</strong></button><h3>'+title+'</h3><p>'+description+'</p></div></article>';
   }).join('');
+  countries.querySelectorAll('[data-flag]').forEach(button=>button.addEventListener('click',()=>{
+   const entry=R4_FLAG_EXHIBIT.find(item=>item.id===button.dataset.flag);
+   if(entry)openFlag(entry,button);
+  }));
   overlay.querySelector('output').textContent=(page+1)+' / 2';
   overlay.querySelector('[data-moon-step="-1"]').disabled=page===0;
   overlay.querySelector('[data-moon-step="1"]').disabled=page===1;
@@ -222,7 +240,7 @@ function r4Moon(){
  };
  overlay.querySelectorAll('[data-moon-step]').forEach(button=>button.addEventListener('click',()=>{page+=Number(button.dataset.moonStep);render()}));
  render();
- game.appendChild(overlay);activateDeviceModal(overlay,'r4Moon',overlay.querySelector('.device-close'));
+ game.appendChild(overlay);activateDeviceModal(overlay,'r4Moon',overlay.querySelector('.device-close'),undefined,closeFlag);
 }
 function r4Door(){
  if(room4State.completed&&room4State.memorySeen){showRoomDialog([{logId:"r4open1",logType:"investigation",speaker:"ト書き",text:"扉の鍵は開いている。"},{logId:"r4open2",logType:"narration",speaker:"主人公",thought:true,text:"先へ行けば、名前のことも思い出せるかもしれない。"}],r4Exit);return}

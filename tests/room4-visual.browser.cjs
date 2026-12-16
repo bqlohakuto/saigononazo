@@ -192,6 +192,25 @@ const mobileEngine=process.env.ROOM4_MOBILE_ENGINE==='chromium'?chromium:webkit;
   assert.equal(await page.locator('.r4-moon-copy p').count(),6,'Each interpretation includes explanatory prose');
   assert((await page.locator('.r4-moon-copy p').allTextContents()).every(text=>text.length>15),'Descriptions explain the depicted interpretations');
   await page.screenshot({path:path.join(dir,'country-reference-'+(moonPage+1)+'.png')});
+  // Each flag opens alone, uses its full-resolution vector artwork and returns to the same page.
+  for(const id of names){
+   const trigger=page.locator('.r4-flag-open[data-flag="'+id+'"]');
+   const thumbnail=await trigger.locator('.r4-reference-flag').boundingBox();
+   await trigger.click();
+   assert(await page.locator('.r4-flag-detail').isVisible(),'Flag opens in a dedicated large view: '+id);
+   assert.equal(await page.locator('.r4-world-countries').isVisible(),false);
+   const flag=page.locator('.r4-flag-large .r4-reference-flag');
+   assert.equal(await flag.count(),1);
+   if(await flag.evaluate(el=>el.tagName.toLowerCase()==='img'))assert(await flag.evaluate(async el=>{await el.decode();return el.complete&&el.naturalWidth>0}),'Vector image decodes');
+   const bounds=await flag.boundingBox();assert(bounds.width>thumbnail.width*2&&bounds.height>thumbnail.height*2,'Flag is substantially enlarged');
+   const gameBounds=await page.locator('#game').boundingBox();
+   assert(bounds.x>=gameBounds.x-1&&bounds.y>=gameBounds.y-1&&bounds.x+bounds.width<=gameBounds.x+gameBounds.width+1&&bounds.y+bounds.height<=gameBounds.y+gameBounds.height+1,'Large flag is within the game');
+   if(id==='SPAIN')await page.screenshot({path:path.join(dir,'flag-detail-spain.png')});
+   if(id==='CHINA')await page.keyboard.press('Escape');else await page.locator('.r4-flag-back').click();
+   assert.equal(await page.locator('.r4-flag-detail').isVisible(),false);
+   assert.equal(await page.locator('.r4-moon-pages output').textContent(),(moonPage+1)+' / 2');
+   assert(await trigger.evaluate(el=>el===document.activeElement),'Focus returns to the selected flag');
+  }
   if(moonPage===0)await page.getByRole('button',{name:'次のページ',exact:true}).click();
  }
  assert.equal(new Set(moonCountries).size,12,'The exhibit includes twelve distinct countries');

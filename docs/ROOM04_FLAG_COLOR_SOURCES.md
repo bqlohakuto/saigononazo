@@ -4,7 +4,7 @@ Spain SVG: https://commons.wikimedia.org/wiki/File:Flag_of_Spain.svg
 
 Original download: https://upload.wikimedia.org/wikipedia/commons/9/9a/Flag_of_Spain.svg
 
-Authors: RelShot 263, Echando una mano; earlier version Pedro A. Gracia Fajardo. Public domain, as declared on the source page. The complete SVG, including the coat of arms, is preserved as `images/exhibits/room04/flags/spain.svg`.
+Authors: RelShot 263, Echando una mano; earlier version Pedro A. Gracia Fajardo. Public domain, as declared on the source page. The complete SVG (with a viewBox matching its original 750 × 500 coordinate system), including the coat of arms, is preserved as `images/exhibits/room04/flags/spain.svg`.
 
 Ratios are derived from the same image used in the reference exhibit. Shades of one heraldic color are combined: white/silver, yellow/gold, dark outlines as black, reds, blues, pink, green. Full-image area is integrated from grayscale coverage masks rendered at 3000 x 2000; antialias coverage is included. Coverage is normalized to 1.
 
@@ -82,3 +82,8 @@ SVG colors grouped:
     "#006f46"
   ]
 }
+
+
+## Additional full-size exhibit flags
+
+China, France, United Kingdom, United States and India use complete vector flag artwork instead of the previous small raster atlas crops. Source: [hampusborgos/country-flags](https://github.com/hampusborgos/country-flags), whose README describes the flags as public-domain artwork sourced from Wikimedia Commons. Original files: `svg/cn.svg`, `svg/fr.svg`, `svg/gb.svg`, `svg/us.svg`, `svg/in.svg`. Stored locally as `china.svg`, `france.svg`, `united-kingdom.svg`, `united-states.svg`, and `india.svg` in the flag exhibit directory. The existing ratio specimens use the same five puzzle countries and the same area data as before; none of these five replacement flags is an answer in that puzzle.

@@ -36,7 +36,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
  assert.equal(saved().booksSolved,true);assert.deepEqual(saved().order,['ikkyu','rabbit','wolf','monkey','mitten','bremen']);
  const log=run('GameLog.list()');assert.ok(log.some(x=>x.text==='棚に並んだ本が、一瞬、淡く光った。'));assert.ok(!log.some(x=>x.text==='寅、卯、未、申、亥、酉'),'no automatic solution spoiler');
  click('#r7Shelf');
- for(const slot of [1,2,3,5,7,8]){click('[data-slot="'+slot+'"]');finish();assert.ok(q('.r7-open-book'));assert.equal(q('.r7-reader h2'),null,'no title on opened spread');click('#r7Zoom');assert.ok(q('.is-zoomed'));click('#r7BackShelf')}
+ for(const slot of [1,2,3,5,7,8]){click('[data-slot="'+slot+'"]');finish();assert.ok(q('.r7-open-book'));assert.equal(q('.r7-reader h2'),null,'no title on opened spread');assert.equal(q('#r7Zoom'),null,'opened spread has no zoom control');click('#r7BackShelf')}
  assert.equal(saved().read.length,6);assert.equal(run('GameLog.list()').filter(x=>x.text==='……開いた。').length,1,'first-opening narration only once');click('.r7-overlay .device-close');
  const snapshot=saved();run('showSeventhRoom('+JSON.stringify(snapshot)+')');assert.deepEqual(saved(),snapshot,'placement and reading persist');
  turn('front');click('#r7Dial');click('#r7RotateLeft');assert.equal(saved().selectedZodiac,'丑');assert.ok(q('.r7-fixed-pointer'));click('#r7DialDone');click('#r7Door');assert.equal(saved().doorIndex,0,'wrong zodiac does not advance');

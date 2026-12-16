@@ -51,3 +51,17 @@ test('clicking each flag opens its detail; Back and Escape preserve the exhibit 
  }
  assert.equal(escapeHandler(),false,'Escape outside detail closes the normal exhibit');
 });
+
+test('the fourth LIGHT hint resolves similar flag ratios without stating the answer',()=>{
+ const code=source.slice(source.indexOf('function r4Hana(){'),source.indexOf('function r4Complete(){'));
+ let topics;
+ const state={hanaSleepSeen:true,completed:false,lightPuzzleInspected:true,lightPuzzle:false};
+ vm.runInNewContext(code+';r4Hana();',{room4State:state,r4All:()=>false,PuzzleHints:{choose(id,items){topics=items}}});
+ const light=topics.find(topic=>topic.id==='r4_light');
+ assert.equal(light.steps.length,4);
+ assert.match(light.steps[3],/意味のある英単語/);
+ assert.doesNotMatch(light.steps[3],/LIGHT/);
+ state.lightPuzzle=true;
+ vm.runInNewContext(code+';r4Hana();',{room4State:state,r4All:()=>false,PuzzleHints:{choose(id,items){topics=items}}});
+ assert.equal(topics.some(topic=>topic.id==='r4_light'),false);
+});

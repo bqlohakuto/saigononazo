@@ -753,13 +753,9 @@ body{background:#0b1322!important;display:grid;place-items:center}
 #game .r7-held-books{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;min-height:0;overflow:auto}
 #game .r7-held-books button[aria-pressed=true]{background:#eadab7!important;border-color:var(--gold)!important}
 #game .r7-reader-panel{width:98%;height:98%;padding:0;background:#30251c}
-#game .r7-reader{height:100%;display:grid;grid-template-columns:1fr auto auto;grid-template-rows:minmax(0,1fr) auto;gap:5px}
-#game .r7-reading-viewport{grid-column:1/-1;overflow:auto;min-height:0;display:flex;align-items:center;justify-content:center}
+#game .r7-reader{height:100%;display:block;position:relative}
+#game .r7-reading-viewport{height:100%;width:100%;overflow:hidden;min-height:0;display:flex;align-items:center;justify-content:center}
 #game .r7-open-book{width:100%;height:100%;object-fit:contain;display:block}
-#game .r7-reader #r7Zoom{grid-column:2}
-#game .r7-reader #r7BackShelf{grid-column:3}
-#game .r7-reader-panel.is-zoomed .r7-reading-viewport{display:block}
-#game .r7-reader-panel.is-zoomed .r7-open-book{width:170%;height:auto;max-width:none}
 #game .r7-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 #game .r7-dial-inspection{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;align-items:center;gap:4px}
 #game .r7-dial-inspection>.r7-dial-art{height:100%;width:auto;max-width:80%;aspect-ratio:1}
@@ -778,9 +774,6 @@ body{background:#0b1322!important;display:grid;place-items:center}
 /* Read the approved spreads at full scene height, including on phones. */
 #game .r7-overlay:has(.r7-reader-panel){padding:0!important}
 #game .r7-panel.r7-reader-panel{width:100%;height:100%;padding:0;border:0}
-#game .r7-reader{display:block;position:relative}
-#game .r7-reading-viewport{height:100%;width:100%}
-#game .r7-reader #r7Zoom{position:absolute;right:118px;bottom:6px;z-index:3}
 #game .r7-reader #r7BackShelf{position:absolute;right:6px;bottom:6px;z-index:3}
 #game:has(.r7-overlay) .gameplay-hud{visibility:hidden}
 

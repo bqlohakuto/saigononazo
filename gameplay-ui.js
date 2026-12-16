@@ -188,7 +188,7 @@
       if (entry.speaker) {
         const speaker = document.createElement("p");
         speaker.className = "gameplay-log-speaker";
-        speaker.textContent = entry.thought ? "主人公・心の声" : entry.speaker;
+        speaker.textContent = GameLog.displaySpeaker(entry.speaker, entry.thought);
         row.appendChild(speaker);
       }
       const text = document.createElement("p");

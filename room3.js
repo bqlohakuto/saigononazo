@@ -269,8 +269,9 @@ function showThirdRoomChat(){
  const appendMessage=(sender,message,index)=>{
   const article=document.createElement("article");
   article.className=(index===undefined?"r3-text-message":"room3-chat-message")+" "+(sender==="先輩"?"senpai":"player");
-  article.setAttribute("aria-label",index===undefined?sender:(index+1)+"通目、"+sender);
-  const name=document.createElement("small");name.textContent=sender;
+  const displayedSender=GameLog.displaySpeaker(sender);
+  article.setAttribute("aria-label",index===undefined?displayedSender:(index+1)+"通目、"+displayedSender);
+  const name=document.createElement("small");name.textContent=displayedSender;
   const bubble=document.createElement("p");bubble.textContent=message;
   article.append(name,bubble);stream.appendChild(article);return article;
  };

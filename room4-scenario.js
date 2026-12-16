@@ -97,6 +97,6 @@ const room4AfterMemoryLines=[
 {logId:"r4a13",logType:"dialogue",speaker:"ハナ",text:"……うん"},
 {logId:"r4a14",logType:"dialogue",speaker:"主人公",text:"だったら……次に進めば、何かわかるかもしれません"},
 {logId:"r4a15",logType:"dialogue",speaker:"ハナ",text:"……わかった"},
-{logId:"r4a16",logType:"narration",speaker:"ト書き",text:"主人公は扉へと歩き出す。今はただ、少しでも早く先へ進みたかった。"}
+{logId:"r4a16",logType:"narration",speaker:"ト書き",text:"僕は扉へと歩き出す。今はただ、少しでも早く先へ進みたかった。"}
 ];
 

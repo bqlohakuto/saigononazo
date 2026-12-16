@@ -263,12 +263,12 @@ test("memory characters expose their names and AUTO advances every character dia
 test("speaker and inner-thought classification exposes matching visual and accessible labels", () => {
   const h = harness();
   const entries = [
-    [player("声"), "player", "主人公のセリフ"],
+    [player("声"), "player", "僕のセリフ"],
     [heroine("声"), "heroine", "ハナのセリフ"],
     [{ speaker: "ト書き", text: "文" }, "narration", "地の文"],
     [{ speaker: "システム", text: "文" }, "system", "システム"],
-    [{ speaker: "主人公", thought: true, text: "心" }, "player", "主人公の心の声"],
-    [{ speaker: "ト書き", thought: true, text: "心" }, "player", "主人公の心の声"]
+    [{ speaker: "主人公", thought: true, text: "心" }, "player", "僕の心の声"],
+    [{ speaker: "ト書き", thought: true, text: "心" }, "player", "僕の心の声"]
   ];
   const d = h.start(entries.map(([line]) => line));
   for (const [line, kind, label] of entries) {
@@ -304,7 +304,7 @@ test("SKIP is available only for read text and stops at the first unread line", 
   h.clock.tick(80);
   assert.equal(d.text, "既読二");
   h.clock.tick(80);
-  assert.equal(d.row.getAttribute("aria-label"), "主人公のセリフ");
+  assert.equal(d.row.getAttribute("aria-label"), "僕のセリフ");
   assert.equal(d.text, "");
   assert.equal(d.skipButton.textContent, "SKIP");
   assert.equal(d.skipButton.getAttribute("aria-pressed"), "false");

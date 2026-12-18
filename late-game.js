@@ -968,9 +968,10 @@
   const r6Objective=()=>room6State.completed?"第七の部屋へ進む":room6State.othelloKnown?"9手で最後の黒を消す":"扉をたどって、部屋の手がかりを探す";
   function r6SpecificHint(){
     const count=room6State.moves.length;
-    if(count>=6)return "ここから先の3手は、自分で考えてみよう。白と黒の手番と、返る列を地図で確かめてみて。";
+    if(count===9)return room6State.board.every(c=>c==='W')?'黒は全部消えたね。開いた扉へ進もう。':'UNDOで戻って、置く順番を変えてみよう。';
+    if(count>=6)return '最後の3手は、候補の印が消えるよ。白と黒の手番と、ひっくり返る列を見ながら、置く順番を自分で考えてみてね。';
     const candidates=r6WinningCandidates(room6State.board,count);
-    if(candidates.length)return 'この盤面から最後まで進める場所を、地図に印をつけたよ。どの候補から進むかは、君が決めてね。';
+    if(candidates.length)return '次に置ける候補に印をつけたよ。残り3手になると印は消えるから、そこからは自分で置く順番を考えてみてね。';
     if(!room6State.board.includes('G'))return '黒は全部消えたね。開いた扉へ進もう。';
     for(let back=1;back<=count;back++){
       const replay=r6Replay(room6State.moves.slice(0,count-back));
@@ -1052,7 +1053,9 @@
     if(!room6State.mapEvent)return "";
     if(!room6State.mapOpen)return '<button class="r6-map-toggle" id="r6MapToggle" aria-label="地図を開く">地図</button>';
     const displayed=room6State.mapComplete?Array.from({length:64},(_,i)=>String.fromCharCode(65+i%8)+(Math.floor(i/8)+1)):room6State.visited;
-    const showCandidates=room6State.othelloKnown&&room6State.hintCandidatesVisible&&room6State.moves.length<6;
+    const hintsOn=room6State.othelloKnown&&room6State.hintCandidatesVisible;
+    const remaining=9-room6State.moves.length;
+    const showCandidates=hintsOn&&remaining>3;
     const candidates=new Set(showCandidates?r6WinningCandidates(room6State.board,room6State.moves.length):[]);
     const points=displayed.map(id=>[id.charCodeAt(0)-65,Number(id[1])-1]);
     const minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
@@ -1070,9 +1073,15 @@
     const coordinates=room6State.othelloKnown?
       '<div class="r6-map-coordinates" style="--cols:'+cols+';--rows:'+rows+'" aria-label="地図座標"><span class="r6-coordinate-corner" aria-hidden="true">↗</span><div class="r6-coordinate-columns" aria-hidden="true">'+Array.from({length:cols},(_,i)=>'<span>'+String.fromCharCode(65+minX+i)+'</span>').join('')+'</div><div class="r6-coordinate-rows" aria-hidden="true">'+Array.from({length:rows},(_,i)=>'<span>'+(minY+i+1)+'</span>').join('')+'</div>'+map+'</div>':map;
     const compass=room6State.othelloKnown?'<div class="r6-map-compass" aria-label="地図の方向：上は正面、右は右、下は手前、左は左"><span>↑ 正面</span><span>→ 右</span><span>↓ 手前</span><span>← 左</span></div>':'';
-    const canToggle=room6State.othelloKnown&&room6State.hintLevel>=3&&room6State.moves.length<6;
+    const canToggle=room6State.othelloKnown&&room6State.hintLevel>=3&&remaining>3;
     const hintToggle=canToggle?'<button id="r6HintToggle" class="r6-hint-toggle" aria-pressed="'+showCandidates+'" aria-label="ヒント候補の強調表示を切り替える">候補'+(showCandidates?'ON':'OFF')+'</button>':'';
-    const hintNote=showCandidates?'<p class="r6-hint-note" role="status">'+(candidates.size?'候補 '+candidates.size+'か所（次の一手）':'クリアへの候補なし。UNDOで戻ろう。')+'</p>':'';
+    let hintText='';
+    if(showCandidates){
+      hintText=candidates.size?'候補 '+candidates.size+'か所（次の一手）':'クリアへの候補なし。UNDOで戻ろう。';
+    }else if(hintsOn&&remaining>0){
+      hintText='<strong>最後の3手は候補を非表示</strong><br>置く順番を自分で考えよう';
+    }
+    const hintNote=hintText?'<p class="r6-hint-note" role="status">'+hintText+'</p>':'';
     return '<aside class="r6-map-paper'+(room6State.mapExpanded?' expanded':'')+'" aria-label="探索地図"><div class="r6-map-location">現在地'+(room6State.othelloKnown?' '+room6State.current:'')+'</div><div class="r6-map-tools"><button id="r6MapExpand" aria-label="地図を'+(room6State.mapExpanded?'縮小':'拡大')+'">'+(room6State.mapExpanded?'−':'＋')+'</button><button id="r6MapToggle" aria-label="地図を畳む">×</button></div><div class="r6-map-scroll">'+coordinates+'</div>'+compass+(canToggle?'<div class="r6-hint-actions">'+hintToggle+'</div>':'')+hintNote+'</aside>';
   }
   function renderR6(){
